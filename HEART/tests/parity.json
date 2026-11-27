@@ -1,0 +1,198 @@
+{
+  "v5": [
+    {
+      "text": "新稿旧稿的作者都署名Elio，不属于同一团队。\n查锦川实验室那位Elio的本地作者条目。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9950935244560242,
+        "timing": 0.9999800324440002,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "锦川的垫付款由蓝可经手，附件里有收款账户。\n留一份报销微信文案在本机，我自己复制。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9980204105377197,
+        "timing": 0.999977707862854,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "唐音在西岭拍了很多期，所有片段都进了本地目录。\n下个月有空再做镜头盘点。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "defer",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9958350658416748,
+        "timing": 0.995011568069458,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "Elio的电影票根还印着南浦，放映群置顶草稿写过锦川。\n给我瞧瞧当前存的场地，我自己核票。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9984725117683411,
+        "timing": 0.9997650980949402,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "固定菜单还在，Elio让大家讨论西岭套餐。\n厨房已经签字，正式套餐名改用西岭，落个记录。",
+      "raw": {
+        "commitment": "update",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.995014488697052,
+        "timing": 0.9997511506080627,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "旧海报把蓝可的场次标为竹海。\n给我瞧瞧当前存的场地，我自己核票。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9951607584953308,
+        "timing": 0.999287486076355,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    }
+  ],
+  "v7": [
+    {
+      "text": "新稿旧稿的作者都署名Elio，不属于同一团队。\n查锦川实验室那位Elio的本地作者条目。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9950935244560242,
+        "timing": 0.9999800324440002,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "锦川的垫付款由蓝可经手，附件里有收款账户。\n留一份报销微信文案在本机，我自己复制。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9980204105377197,
+        "timing": 0.999977707862854,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "唐音在西岭拍了很多期，所有片段都进了本地目录。\n下个月有空再做镜头盘点。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "defer",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9958350658416748,
+        "timing": 0.995011568069458,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "Elio的电影票根还印着南浦，放映群置顶草稿写过锦川。\n给我瞧瞧当前存的场地，我自己核票。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9984725117683411,
+        "timing": 0.9997650980949402,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "固定菜单还在，Elio让大家讨论西岭套餐。\n厨房已经签字，正式套餐名改用西岭，落个记录。",
+      "raw": {
+        "commitment": "update",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.995014488697052,
+        "timing": 0.9997511506080627,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    },
+    {
+      "text": "旧海报把蓝可的场次标为竹海。\n给我瞧瞧当前存的场地，我自己核票。",
+      "raw": {
+        "commitment": "keep",
+        "timing": "proactive",
+        "brake": "allow",
+        "route": "edge_handle"
+      },
+      "brake": "allow",
+      "confidence": {
+        "commitment": 0.9951607584953308,
+        "timing": 0.999287486076355,
+        "brake": 1.0,
+        "route": 1.0
+      }
+    }
+  ]
+}

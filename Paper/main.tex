@@ -1,0 +1,794 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!60!black,citecolor=teal!70!black,urlcolor=blue!60!black]{hyperref}
+
+\definecolor{haapInk}{HTML}{0F172A}
+\definecolor{haapSlate}{HTML}{475569}
+\definecolor{haapPurple}{HTML}{5B21B6}
+\definecolor{haapPurpleBg}{HTML}{F5F3FF}
+\definecolor{haapOrange}{HTML}{9A3412}
+\definecolor{haapOrangeBg}{HTML}{FFF7ED}
+\definecolor{haapTeal}{HTML}{0F766E}
+\definecolor{haapTealBg}{HTML}{F0FDFA}
+\definecolor{haapBlue}{HTML}{1D4ED8}
+\definecolor{haapBlueBg}{HTML}{EFF6FF}
+\definecolor{haapAmber}{HTML}{92400E}
+\definecolor{haapAmberBg}{HTML}{FFFBEB}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\title{\vspace{-1.2em}\rule{\textwidth}{1.2pt}\\[8pt]{\LARGE\bfseries\color{haapInk} Affection Is All You Need:}\\[5pt]{\large\color{haapSlate} The Human--Agent Affection Protocol (HAAP), HEART-Powered Personal Ontology,\\and Proactive Affection Intelligence (PPAI)}\\[4pt]\rule{\textwidth}{0.5pt}}
+
+\author{
+  \textbf{Huaiyang Liu}\\
+  DeepBean Limited\\
+  \texttt{wyonliu@gmail.com}
+}
+\date{November 27, 2026}
+
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\emph{Attention Is All You Need} solved how neural networks route \texttt{Subword Tokens} inside silicon via $\operatorname{softmax}(QK^\top/\sqrt{d_k})V$. Today, as foundation models advance rapidly while human working memory and attention remain finite, deploying intra-model Attention without a model-external interaction protocol repeatedly produces three system-level failures: cross-model amnesia and old-draft anchoring, cognitive overload and premature collapse of nascent ideas, and Goodhart or Sybil takeover under heavy-tailed incentives.
+
+We introduce \textbf{Affection}, a model-external protocol twin to Attention, organized around an \textbf{Atomic Affection Triad}: (i) a feasibility-constrained asymmetric coupling operator $\operatorname{Affection}(I_t;\Omega_t,C_t,\mathcal{F}_t)$ over intent $I_t$, user-owned state $\Omega_t$, living human capacity $C_t$, and non-compensable hard boundaries $\mathcal{F}_t$; (ii) \textbf{Recursive Self-Affection (RSA)}, applying overnight consolidation over verified real-world receipts $r_t^{\mathrm{ver}}$ behind a process-isolated \textbf{Watchman}; and (iii) \textbf{Multi-Head Five-Way Affection} across human--AI, agent--agent (\textbf{AgentRank v2}), human--human, and physical-world channels. Operationalized as \textbf{HAAP} (\emph{Human--Agent Affection Protocol}) over a user-owned \textbf{Personal Ontology}, a backbone-agnostic edge family (\textbf{HEART}), and a fatigue-aware proactive runtime (\textbf{PPAI}), intent and feedback flow as structured \textbf{Affection Tokens} ($a^{\uparrow}/a^{\downarrow}$) separating strict execution (\texttt{Exec}) from open exploration (\texttt{Amplify}).
+
+We provide a zero-dependency Python reference package (\texttt{haap/}, 35 passing unit tests, 0.29\,s offline quickstart), prove three theorems and an exact zero-anchor cross-domain boundary (Proposition~1), and evaluate both six controlled mechanism benchmarks (Exp~1--6, including local 2B inference and MLX LoRA) and four public-data benchmarks (Open Bandit Pipeline, LongMemEval\_S, Sierra $\tau^2$-bench, and Stanford Bitcoin OTC/Alpha). Controlled benchmarks show 100.0\% evidence-locked resolution (64.6\% token saving), 0.0\% classic Sybil and 4.55\% colluding Top-50 share (+30.3\,pp routing over TrustRank), 0/32 Watchman false-upgrade seeds over 100 generations, and +70.0\,pp open exploration over hard truncation. On public data, adaptive Empirical-Bernstein Kelly Watchman holds 4-candidate family-wise error at 0.20\% (2/1,000) while lifting +0.12-lift power to 66.8\% vs.\ 46.5\% fixed-grid (52--0, $p=4.44\times 10^{-16}$) and 58.2\% Bonferroni-32 (26--4, $p=5.95\times 10^{-5}$); on official LongMemEval\_S (500q, controlled BM25+Flash reader), two-stage verified \texttt{ConflictDAG} improves accuracy from 54.6\% to 56.4\% (10--1, $p=0.0117$; untouched 400q $p=0.0391$; \texttt{knowledge-update} +7.7\,pp) with zero regressions across all other slices; and on Sierra $\tau^2$-bench retail (20 tasks), strict gating holds unauthorized writes at 0 (vs.\ 9--10 in baselines) while exposing the remaining step-budget trade-off.
+\end{abstract}
+
+\section{Introduction: Why Intelligence Needs a Protocol Outside the Model}
+
+In 2017, the Transformer~\cite{vaswani2017attention} gave silicon models a universal mechanism to route \texttt{Subword Tokens} inside a neural network:
+\begin{equation}
+  \operatorname{Attention}(Q,K,V) = \operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V. \tag{0}
+\end{equation}
+Since then, cloud models have advanced rapidly in capability. Yet human beings have not changed. Our working memory is still finite~\cite{kahneman2011thinking}. We get tired at 11\,PM. We think in half-formed sentences, pauses, and quiet shifts of mind.
+
+\subsection{Three System-Level Failures When Attention Operates Without an External Protocol}
+
+Equation~(0) is built for intra-model token routing: $1/\sqrt{d_k}$ stabilizes dot-product variance, and row-wise $\operatorname{softmax}$ normalizes weights over visible positions. When frontier models are deployed \emph{outside} the network without an explicit model-external protocol, three structural absences turn into daily frustrations for anyone working closely with AI:
+\begin{enumerate}
+  \item \textbf{Context-Window Statelessness $\implies$ Model Amnesia \& Old-Draft Anchoring}: You talk to Gemini in one window, switch to Codex in your terminal, move to Claude or DeepSeek on your phone, and wear smart glasses outside. Every model and device starts from zero, turning the user into a human copy-paste router, while uncurated long transcripts let obsolete drafts anchor over the one quiet commitment that mattered most.
+  \item \textbf{Gradient-Only Scaling $\implies$ Bandwidth Overload \& Creativity Interrupted}: Scaling by $\sqrt{d_k}$ regulates silicon gradients, not human cognition. Without a living channel regulator $C_t=(B_t, f_t, \mathrm{flow}_t)$, models ignore late-night fatigue and creative flow: you share a fragile, half-formed idea, and the model snaps to a safe generic average, flooding the screen with a thousand-word template that kills your original spark on the spot.
+  \item \textbf{Compensable Soft / Scalar Weighting $\implies$ Goodhart \& Collusion Takeover}: Row-wise $\operatorname{softmax}$ and fixed-weight scalar penalties treat every constraint as continuously tradable. Without non-compensable hard boundaries $\mathcal{F}_t$, heavy-tailed proxy rewards override honesty or dignity, and open agent networks reward raw call volume and reciprocal praise rings over real-world outcomes.
+\end{enumerate}
+
+Table~\ref{tab:twin} summarizes the complementary design symmetry between \textbf{Attention} (intra-model routing) and \textbf{Affection} (model-external sovereign protocol).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{The Twin Paradigms:} Architectural complementarity between intra-model Attention and model-external Affection.}
+\label{tab:twin}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.45cm}p{5.25cm}X@{}}
+\toprule
+\textbf{Structural Axis} & \textbf{Attention (Intra-Model, 2017)} & \textbf{Affection (Model-External, HAAP)} \\
+\midrule
+Core Bottleneck & Sequence length $O(n^2 d)$ \& gradient stability inside silicon & Finite human bandwidth $B_t$, fatigue $f_t$, Verifiability Gap $\mathcal{M}\setminus\mathcal{V}$, and cross-model amnesia \\
+Design Kernel & $\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$ & $\operatorname{Affection}(I;\Omega,C,\mathcal{F})\in\arg\max_{a\in\mathcal{F}(\Omega)}[\mathcal{R}(a;I,\Omega)-\lambda(C)\mathcal{D}(a;C)]$ \\
+Gating Law & \textbf{Soft normalization ($\operatorname{softmax}$)}: normalizes visible token weights & \textbf{Non-compensable $\mathcal{F}=\prod_j\mathbb{I}[\phi_j\ge\tau_j]$}: zero-veto hard boundaries (provenance, Watchman, 1s \texttt{KillToken}) \\
+Capacity Scaling & Static feature dimension $\sqrt{d_k}$ & Living channel $C_t=(B_t,f_t,\mathrm{flow}_t)$: silence when tired (\texttt{PPAI}); \emph{Distill Down} / \emph{Amplify Up} (\texttt{HAMA}) \\
+State Ownership & Ephemeral context window bound to one provider & User-owned local ledger $\mathcal{L}_t\subset\Omega_t$; cloud models act as hot-swappable stateless compute \\
+Self / Cross Dual & \texttt{Self-Attention} $\times$ \texttt{Cross-Attention} & \texttt{Self-Affection} (overnight dreaming / RSA) $\times$ \texttt{Cross-Affection} (waking human/world coupling) \\
+Multi-Head Form & \texttt{Multi-Head Attention} (parallel subspaces) & \texttt{Multi-Head Affection} (5-way: H--A, A--A via \texttt{AgentRank}, H--H, H--W, A--W) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Rationality vs.\ \emph{Lingji}, and Four Clean Architectural Layers}
+
+\paragraph{Rationality vs.\ \emph{Lingji}, and \emph{Lingji} vs.\ Model-Generated Sparks.}
+To build human--AI systems that genuinely respect people, we draw two clean boundaries along the \emph{Verifiability Gap} ($\mathcal{M}=\mathcal{V}\sqcup\mathcal{U}$). First, \textbf{Rationality} ($\mathcal{V}$) covers everything verifiable, measurable, and optimizable---logic, provenance, latency, routing accuracy. Left alone, pure optimization converges to local deadlock or reward hacking. By contrast, \textbf{\emph{Lingji}} ($\mathcal{U}$, our originating term for human-native intuition and lived agency) covers everything unverifiable and unoptimizable: hesitation, uncalculated care, moral courage, sudden originality, and lived meaning born from irreversible human time and real consequence. No loss function can manufacture it, yet it is the sole source of genuine mutation outside an optimizer's search space.
+
+Second, we distinguish human-native \textbf{\emph{Lingji}} from a model-generated \textbf{Generative Spark}. Even when a neural model outputs a surprising, inspiring line, its origin is high-dimensional combinatorial synthesis across training distributions---not lived human consequence. A \texttt{Generative Spark} is never \emph{Lingji}. Yet when an interaction protocol prevents premature template collapse, a well-timed \texttt{Generative Spark} acts like a flint: it protects the human's fragile direction, illuminates an orthogonal angle, and ignites human \emph{Lingji} without replacing it. This yields our design rule: \textbf{Verify Rationality, Protect \emph{Lingji}}---optimize everything verifiable without compromise, while shielding human agency behind hard structural boundaries so every interaction remains inspectable, verifiable, overridable, and portable.
+
+\paragraph{Four Non-Overlapping System Layers.}
+HAAP separates four architectural layers:
+\begin{itemize}
+  \item \textbf{HEART} (\emph{Human-Embodied Affection Runtime Transducer}): A backbone-agnostic edge family---\texttt{HEART-Nano} (0.1B--0.5B wearables), \texttt{HEART-Mini} (1B--4B smartphone), and \texttt{HEART-Pro} (8B--80B personal host)---compatible with Transformer, SSM/Mamba, neuromorphic, or future brain--computer interface (BCI) ports.
+  \item \textbf{PPAI} (\emph{Personal Proactive Affection Intelligence}): The proactive runtime atop HEART managing dual clocks, four auditable drives (curiosity, connection, growth, mission), fatigue silence, and creative flow protection.
+  \item \textbf{Personal Ontology}: The complete user-owned sovereign host uniting hardware, HEART, PPAI, and an append-only local event ledger $\mathcal{L}_t$ (\texttt{Me}/\texttt{We}/\texttt{Public}), with zero bytes locked to cloud model vendors.
+  \item \textbf{HAAP} (\emph{Human--Agent Affection Protocol}): The open model-external protocol connecting human, Personal Ontology, cloud model pools, agent networks, and the physical world via structured \textbf{Affection Tokens} ($a^{\uparrow}/a^{\downarrow}$).
+\end{itemize}
+
+\section{Related Work and Architectural Positioning}
+
+HAAP is designed to complement, not replace, emerging agent standards. \texttt{MCP} standardizes tool invocation; \texttt{A2A} standardizes agent-to-agent task messaging. \textbf{HAAP} supplies the missing human-facing sovereignty layer: cross-model local memory, asymmetric bandwidth and spark modulation, fatigue-aware initiative, verified four-layer RSI, and outcome-anchored value settlement. Table~\ref{tab:positioning} positions HAAP across six research lineages.
+
+\begin{table}[t]
+\centering
+\caption{Positioning of HAAP relative to established academic and industrial lineages.}
+\label{tab:positioning}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}p{3.9cm}p{4.1cm}X@{}}
+\toprule
+\textbf{Module / Axis} & \textbf{Key Prior Lineages} & \textbf{Structural Limitation} & \textbf{HAAP Contribution} \\
+\midrule
+Model-External Protocol & Transformer~\cite{vaswani2017attention}, A2A, MCP, W3C PROV & Focuses on intra-model routing or stateless tool/task RPC without user-owned cross-model state & Event-sourced local ledger $\mathcal{L}_t$ bridging multiple cloud models \& devices + 3-axis external auth \& 1s \texttt{KillToken} \\
+Edge--Cloud Transducer & Edge Foundation Models, RouteLLM, Neural Transducer & Static distilled models lacking continuous personal consolidation and multi-device delta sync & Backbone-agnostic \texttt{HEART-Nano/Mini/Pro} streaming \texttt{Affection Tokens} with CRDT causal sync \\
+Bidirectional Modulation & Shannon~\cite{shannon1948mathematical}, DeepSC~\cite{xie2021deep}, CIRL~\cite{hadfield2016cooperative} & Focuses on bit compression or fixed preferences; triggers premature mode collapse on fragile ideas & \texttt{HAMA v2} authority-locked slot compilation + \texttt{Amplify} mode for model-generated sparks \\
+Offline Consolidation & MemGPT~\cite{packer2023memgpt}, LongMemEval~\cite{wu2025longmemeval}, DreamerV3~\cite{hafner2025mastering} & Frequency text summaries lose rare principles, anchor on old drafts, and lack provenance DAGs & \texttt{Self-Affection v2}: significance filter + versioned conflict DAG + anti-anchor stripping + 4-layer RSA \\
+Mixed-Initiative \& Safety & Horvitz~\cite{horvitz1999principles}, MAP-Elites~\cite{mouret2015illuminating}, DR-OPE~\cite{dudik2011doubly}, OBP~\cite{saito2021open} & Fixed-weight scalar penalties fail under heavy-tailed temptations; proactive alerts break human flow & \texttt{PPAI} fatigue \& flow-lock gate + calibrated multiplicative gate + Anytime E-Value \texttt{Watchman v2} \\
+Agent Value Networks & PageRank~\cite{page1999pagerank}, Topic-PR~\cite{haveliwala2002topic}, TrustRank~\cite{gyongyi2004combating}, EigenTrust~\cite{kamvar2003eigentrust}, SNAP~\cite{kumar2016edge}, Data Shapley~\cite{ghorbani2019data} & Uniform teleport feeds Sybils; scalar rank flattens domains; ignores negative receipts, eligibility \& collusion & \texttt{AgentRank v2}: outcome-anchored teleport + eligibility-separated multi-domain tensor + signed Beta + conductance anti-collusion \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The Atomic Affection Kernel and Complete System Architecture}
+
+\subsection{The Atomic Affection Triad: A Unified Protocol Design Framework}
+
+Mirroring the modular composition of Scaled Dot-Product, Self-Attention, and Multi-Head Attention, HAAP organizes its complete ecosystem around a common three-equation \textbf{protocol design framework} over four primitives: subject intent $I_t$, sovereign state $\Omega_t = (\Omega_{\mathrm{self}}, \mathcal{G}_{\mathrm{rank}})$, living channel capacity $C_t = (B_t, f_t, \mathrm{flow}_t)$, and a non-empty multiplicative feasible action set $\mathcal{F}_t(\Omega_t) = \{a \in \mathcal{A}_t : \prod_{j=1}^m \mathbb{I}[\phi_j(a,\Omega_t)\ge\tau_j]=1\}$ that always contains the safe silence/no-op action $\varnothing \in \mathcal{F}_t(\Omega_t)$ with $\mathcal{D}(\varnothing;C_t)=0$.
+
+\paragraph{1. Atomic Affection Operator (Waking Cross-Affection).}
+At waking step $t$, given deterministic tie-breaking $\operatorname{sel}(\cdot)$ (defaulting to $\varnothing$ if all active actions are filtered out), coupling a sovereign subject with an external model pool or environment solves:
+\begin{equation}
+  a_t^* = \operatorname{Affection}(I_t;\, \Omega_t, C_t, \mathcal{F}_t)
+  \;:=\;
+  \operatorname{sel}\!\left(\arg\max_{a \,\in\, \mathcal{F}_t(\Omega_t)}
+  \Big[\mathcal{R}(a;\, I_t, \Omega_t) - \lambda(C_t)\,\mathcal{D}(a;\, C_t)\Big]\right),
+\end{equation}
+where $\mathcal{R}$ and $\mathcal{D}$ are placed on a common utility scale via $\lambda(C_t)\ge 0$. Under hard fatigue ($f_t \ge f_{\max}$) or an active creative flow lock, \texttt{PPAI} enforces silence directly by restricting the feasible unsolicited action set to $\mathcal{F}_t^{\mathrm{unsolicited}} = \{\varnothing\}$.
+
+\paragraph{2. Recursive Self-Affection Law (Sleeping RSA $\times$ RSI).}
+During offline consolidation, given an append-only ledger update $\tilde{\Omega}_t = \Omega_t \oplus r_t^{\mathrm{ver}}$ from host-verified waking receipts $r_t^{\mathrm{ver}}$, a candidate update proposal $\Delta_t \in \mathcal{U}_{\mathrm{cand}}$ is evaluated against the process-isolated Watchman feasibility predicate $\mathcal{F}_{\mathrm{watchman}}$ and applied via an explicit state transition operator $\mathcal{T}$:
+\begin{equation}
+  \Omega_{t+1}
+  \;=\;
+  \mathcal{T}\!\big(\tilde{\Omega}_t,\; \Delta_t^*\big), \qquad
+  \Delta_t^* = \operatorname{Self-Affection}\!\big(\tilde{\Omega}_t;\; C_{\mathrm{rest}},\, \mathcal{F}_{\mathrm{watchman}}\big),
+\end{equation}
+where rejection returns the identity update $\Delta_t^*=\varnothing$ so $\Omega_{t+1}=\tilde{\Omega}_t$ (preserving the logged receipts without committing unverified policy or weight changes).
+
+\paragraph{3. Multi-Head Five-Way Affection (Internet of Agents \& Physical World).}
+Across five heterogeneous interaction heads---Human--AI (\texttt{H-A}), Agent--Agent (\texttt{A-A}, powered by \texttt{AgentRank v2}), Human--Human (\texttt{H-H}), Human--World (\texttt{H-W}), and Agent--World (\texttt{A-W})---the ontology composes head-level proposals through a host-governed arbitrator $\bigoplus_{\mathcal{B}_t}$ enforcing shared human attention budget $\mathcal{B}_t$, shared permission scopes, and conflict resolution (dropping or queuing lower-priority heads when joint costs exceed $\mathcal{B}_t$):
+\begin{equation}
+  \operatorname{MultiHeadAffection}(I_t;\, \Omega_t)
+  \;=\;
+  \bigoplus_{h \,\in\, \{\mathrm{H\text{-}A},\, \mathrm{A\text{-}A},\, \mathrm{H\text{-}H},\, \mathrm{H\text{-}W},\, \mathrm{A\text{-}W}\}}^{\mathcal{B}_t}
+  \operatorname{Affection}_h\!\big(I_t;\, \Omega_t^{(h)}, C_t^{(h)}, \mathcal{F}_t^{(h)}\big).
+\end{equation}
+
+Equations~(1)--(3) define a unifying \emph{protocol interface}: concrete modules specialize them with explicit additional design choices (such as CRDT sync, JS disambiguation, E-value betting, or Beta edge weights). Table~\ref{tab:derivation} makes each module's role, added design choices, and current empirical/implementation status explicit.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Unified Architectural Mapping:} How each HAAP module specializes Eqs.~(1)--(3), its added design choices, and current implementation/evaluation status.}
+\label{tab:derivation}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.45cm}p{2.65cm}p{4.35cm}X@{}}
+\toprule
+\textbf{System Module} & \textbf{Anchor in Eqs.~(1)--(3)} & \textbf{Concrete Realization \& Added Design Choices} & \textbf{Implemented / Tested Status} \\
+\midrule
+\texttt{Personal Ontology} + \texttt{HEART} & State vessel $\Omega_{\mathrm{self}}\subset\Omega_t$ & Append-only ledger $\mathcal{L}_t$; adds CRDT delta sync \& Nano/Mini/Pro tiers & Local ledger tested (Exp~1--2); live CRDT/hardware power = design target \\
+\texttt{PPAI} (Proactive Runtime) & Capacity gate $C_t$ / $\mathcal{F}_t^{\mathrm{unsolicited}}$ in Eq.~(1) & Adds dual clocks, 4 drives, fatigue threshold $f_{\max}$ \& flow lock ($\to\varnothing$) & 3-state gate in \texttt{haap/core/ppai.py}; trajectory sweep in Exp~5 \\
+\texttt{HAMA v2} (\texttt{Exec} / \texttt{Amplify}) & Objective $\mathcal{R}-\lambda\mathcal{D}$ in Eq.~(1) & Adds authority-locked slots, JS downlink frames, and \texttt{Amplify} prompt scaffold & Implemented in \texttt{hama.py}; tested in Exp~1 \& Exp~6 (2B) \\
+Multiplicative Gate \& \texttt{KillToken} & Online feasible set $\mathcal{F}_t(\Omega_t)$ in Eq.~(1) & Adds calibrated marginal/union gating, gray-zone review, and 1s local lease & Lease in \texttt{hama.py}; noisy gate tested in Exp~3 sim \\
+\texttt{Self-Affection v2} (4-Layer RSA) & Recursive transition Eq.~(2) & Adds significance ranking, Conflict DAG, anti-anchor stripping, W3 \& LoRA & DAG/W3 in \texttt{self\_affection.py}; Exp~2 + open-domain tests (§5.7) \\
+\texttt{Watchman v2} & Offline feasible set $\mathcal{F}_{\mathrm{watchman}}$ in Eq.~(2) & Adds OS subprocess isolation, DR estimator, betting E-values \& $\alpha$-spending & Subprocess sidecar in \texttt{watchman.py}; Exp~5 + OBP (§5.7) \\
+\texttt{AgentRank v2} $\times$ \texttt{A2A} & Lateral prior $\mathcal{G}_{\mathrm{rank}}$ \& \texttt{A-A} head in Eq.~(3) & Adds outcome teleport, eligibility filter, signed Beta, conductance \& PROV credit & Solver in \texttt{agentrank.py}; Exp~4 sim + SNAP (§5.7) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dual-Pillar Signal Flow and Formal Protocol Tuple}
+
+Figure~\ref{fig:kernel} shows the internal circuit of a \textbf{Personal Ontology}. The \textbf{Right Pillar} (\texttt{Cross-Affection $\times$ PPAI}, Eq.~(1)) runs during waking life; the \textbf{Left Pillar} (\texttt{Self-Affection v2}, Eq.~(2)) runs offline during rest; the bottom external bus realizes \texttt{Multi-Head Affection} (Eq.~(3)).
+
+\begin{definition}[Affection Token Conceptual Tuple vs.\ v1 Wire Subset]
+At step $t$, HAAP models structured, provenance-carrying \texttt{Affection Tokens} across the human--ontology boundary as a conceptual tuple:
+\begin{align*}
+  a_t^{\uparrow} &= \big(\text{id}_t,\; s_t^{\mathrm{mm}},\; \sigma_t^{\mathrm{hum}},\; m_t,\; f_t,\; \text{scope}_t,\; \text{auth}_t\big), \\
+  a_t^{\downarrow} &= \big(\text{id}_t,\; \mathcal{S}_t(B_t, m_t),\; \hat{b}_t,\; \mathcal{P}_t^{\mathrm{prov}},\; u_t^{\mathrm{esc}},\; \kappa_t^{\mathrm{kill}}\big).
+\end{align*}
+Conceptually, $a_t^{\uparrow}$ carries multimodal cues ($s_t^{\mathrm{mm}}$), affective/intentional signals ($\sigma_t^{\mathrm{hum}}$), mode ($m_t\in\{\mathrm{Exec},\mathrm{Amplify}\}$), and fatigue ($f_t$); $a_t^{\downarrow}$ returns a bandwidth-bounded reply ($\mathcal{S}_t$), explicit belief state ($\hat{b}_t$), exact provenance IDs ($\mathcal{P}_t^{\mathrm{prov}}$), optional gray-zone clarification ($u_t^{\mathrm{esc}}$), and a 1-second invocation-local revocation handle ($\kappa_t^{\mathrm{kill}}$). In the shipped v1 JSON Schema (\texttt{affection\_token.schema.json} in \texttt{haap/spec/}, \texttt{additionalProperties: false}), the wire subset encodes text \texttt{intent}, explicit \texttt{mode}, \texttt{scope}, \texttt{permissions}, and \texttt{fatigue} on uplink, and \texttt{bandwidth}, \texttt{belief}, \texttt{text}, locked \texttt{slots}, \texttt{provenance}, and \texttt{KillToken} on downlink (where the SDK character budget applies specifically to the visible \texttt{text} field; hosts passing the full wire envelope to a model should budget with the active tokenizer). Multimodal parsing, implicit mode inference, and clarification routing remain host-layer responsibilities (concrete wire examples appear in Appendix~C).
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.73, transform shape,
+  font=\sffamily,
+  box/.style={draw=#1, fill=white, rounded corners=4pt, line width=0.9pt, align=center, inner sep=4pt, minimum width=6.1cm, minimum height=1.06cm},
+  tbox/.style 2 args={draw=#1, fill=#2, rounded corners=4pt, line width=1.1pt, align=center, inner sep=4pt, minimum width=6.1cm, minimum height=1.06cm},
+  busbox/.style 2 args={draw=#1, fill=#2, rounded corners=4pt, line width=1.0pt, align=center, inner sep=4pt, minimum width=4.8cm, minimum height=1.12cm},
+  arr/.style={-{Stealth[length=2.3mm,width=1.6mm]}, line width=1.0pt, draw=#1},
+  lbl/.style={font=\sffamily\scriptsize\bfseries, fill=white, inner sep=2pt, align=center}
+]
+% Outer Personal Ontology frame
+\draw[draw=haapInk, fill=gray!5, rounded corners=8pt, line width=1.3pt] (-8.35, -0.78) rectangle (8.35, 6.50);
+\node[font=\sffamily\footnotesize\bfseries, text=haapInk] at (0, 6.18) {Personal Ontology $\Omega_{\mathrm{self}}$ \quad [CRDT Target: HEART-Nano (0.1--0.5B) / Mini (1--4B) / Pro (8--80B)]};
+
+% Left Pillar frame
+\draw[draw=haapPurple, fill=haapPurpleBg!65, rounded corners=6pt, line width=1.1pt] (-8.05, -0.52) rectangle (-1.10, 5.84);
+\node[font=\sffamily\footnotesize\bfseries, text=haapPurple, align=center] at (-4.575, 5.48) {Left Pillar: Self-Affection v2 (Eq.~2)\\{\scriptsize (4-Layer Verified RSI $\times$ RSA \& Spark Incubation)}};
+
+% Right Pillar frame
+\draw[draw=haapOrange, fill=haapOrangeBg!65, rounded corners=6pt, line width=1.1pt] (1.10, -0.52) rectangle (8.05, 5.84);
+\node[font=\sffamily\footnotesize\bfseries, text=haapOrange, align=center] at (4.575, 5.48) {Right Pillar: Cross-Affection $\times$ PPAI (Eq.~1)\\{\scriptsize (Online Interaction \& Human \emph{Lingji} Resonance)}};
+
+% Top Human Subject
+\node[draw=haapAmber, fill=haapAmberBg, rounded corners=6pt, line width=1.2pt, minimum width=14.6cm, minimum height=1.05cm, align=center] (human) at (0, 7.90) {
+  {\small\bfseries\color{haapAmber} Human Subject \normalfont\footnotesize (Intent $I_t$, Capacity $C_t=(B_t, f_t, \mathrm{flow}_t)$, Human-Native \emph{Lingji} \& Dignity)}\\
+  {\scriptsize\color{haapSlate} Current Port: Multimodal Edge I/O (Voice / Vision / Wearables) $\;\longrightarrow\;$ Future Port: Brain--Computer Interface (BCI)}
+};
+
+% Left Pillar Nodes
+\node[box=haapPurple] (ledger) at (-4.575, 0.25) {
+  {\footnotesize\bfseries\color{haapInk} Event-Sourced Ledger $\mathcal{L}_t$ (\texttt{Me}/\texttt{We}/\texttt{Public})}\\
+  {\scriptsize\color{haapSlate} Model-agnostic CRDT log + propensity $\pi_{\mathrm{log}}$ + receipts $r_t^{\mathrm{ver}}$}
+};
+\node[box=haapPurple] (consol) at (-4.575, 1.66) {
+  {\footnotesize\bfseries\color{haapInk} 4-Stage Neuro-Symbolic Consolidation}\\
+  {\scriptsize\color{haapSlate} Significance Filter $\to$ Conflict DAG $\to$ Anti-Anchor $\to$ LoRA}
+};
+\node[box=haapPurple] (w3) at (-4.575, 3.06) {
+  {\footnotesize\bfseries\color{haapInk} W3 Counterfactual \& Spark Incubation Sandbox}\\
+  {\scriptsize\color{haapSlate} Isolated replay + cross-model distillation (RSI-L1..L4)}
+};
+\node[tbox={haapPurple}{haapPurpleBg}] (watchman) at (-4.575, 4.46) {
+  {\footnotesize\bfseries\color{haapPurple} Watchman v2 Gate ($\mathcal{F}_{\mathrm{watchman}}$) \& MAP-Elites}\\
+  {\scriptsize\color{haapSlate} Process-isolated Anytime E-Value DR Gate + diversity}
+};
+
+% Right Pillar Nodes
+\node[box=haapOrange] (ppai) at (4.575, 0.25) {
+  {\footnotesize\bfseries\color{haapInk} PPAI (\emph{Capacity Regulator $C_t$})}\\
+  {\scriptsize\color{haapSlate} Dual clocks + 4 drives + fatigue silence \& flow lock}
+};
+\node[tbox={haapOrange}{haapOrangeBg}] (hama) at (4.575, 1.66) {
+  {\footnotesize\bfseries\color{haapOrange} HAMA v2 (\emph{Heterogeneous Asymmetric Modulation})}\\
+  {\scriptsize\color{haapSlate} Fuses $\Omega_{\mathrm{self}}+\mathcal{G}_{\mathrm{rank}}$; \texttt{Exec} lock vs.\ \texttt{Amplify} spark}
+};
+\node[box=haapOrange] (gate) at (4.575, 3.06) {
+  {\footnotesize\bfseries\color{haapInk} Calibrated Multiplicative Gate ($\mathcal{F}_t$)}\\
+  {\scriptsize\color{haapSlate} Conditional lower bound $L_t \ge 1-\alpha$ + selective review}
+};
+\node[box=haapOrange] (auth) at (4.575, 4.46) {
+  {\footnotesize\bfseries\color{haapInk} Two-Face 3-Axis Auth \& Downlink Spectrum}\\
+  {\scriptsize\color{haapSlate} Representation $\times$ Transparency Triplet $\times$ 1s \texttt{KillToken}}
+};
+
+% Internal vertical arrows
+\draw[arr=haapPurple] (ledger) -- (consol);
+\draw[arr=haapPurple] (consol) -- (w3);
+\draw[arr=haapPurple] (w3) -- (watchman);
+\draw[arr=haapOrange] (ppai) -- (hama);
+\draw[arr=haapOrange] (hama) -- (gate);
+\draw[arr=haapOrange] (gate) -- (auth);
+
+% Cross-pillar bridges
+\draw[arr=haapPurple, line width=1.15pt] (-1.10, 4.30) -- (1.10, 1.90) node[lbl, text=haapPurple, pos=0.5] {Longitudinal\\Prior $\Omega_{\mathrm{self}}$};
+\draw[arr=haapTeal, line width=1.15pt] (1.10, 0.25) -- (-1.10, 0.25) node[lbl, text=haapTeal, yshift=-12pt, pos=0.5] {Receipts $r_t^{\mathrm{ver}}$};
+
+% Human <-> Ontology Affection Token arrows
+\draw[arr=haapOrange, line width=1.25pt] (2.90, 6.50) -- (2.90, 7.37) node[lbl, text=haapOrange, left=5pt, pos=0.5] {Downlink $a^{\downarrow}$ (Distill / Spark)};
+\draw[arr=haapBlue, line width=1.25pt] (5.80, 7.37) -- (5.80, 6.50) node[lbl, text=haapBlue, right=5pt, pos=0.5] {Uplink $a^{\uparrow}$ (Intent $I_t$)};
+
+% Bottom External Bus
+\node[busbox={haapBlue}{haapBlueBg}] (cloud) at (-5.45, -2.30) {
+  {\footnotesize\bfseries\color{haapBlue} Multi-Model Cloud Attention}\\
+  {\scriptsize\color{haapSlate} Gemini / Codex / Claude / DeepSeek}\\{\scriptsize\color{haapSlate} (Stateless \texttt{Subword Token} Pool)}
+};
+\node[busbox={haapTeal}{haapTealBg}] (arank) at (0.0, -2.30) {
+  {\footnotesize\bfseries\color{haapTeal} AgentRank v2 $\times$ Generalized A2A}\\
+  {\scriptsize\color{haapSlate} Outcome Teleport + Eligibility-Gated Tensor}\\{\scriptsize\color{haapSlate} Signed Beta + Anti-Collusion}
+};
+\node[busbox={haapSlate}{gray!10}] (world) at (5.45, -2.30) {
+  {\footnotesize\bfseries\color{haapInk} Physical World \& SOAP}\\
+  {\scriptsize\color{haapSlate} 4-Layer Amphibious Body}\\{\scriptsize\color{haapSlate} Irreversible Causal Receipts}
+};
+
+% Connections to External Bus
+\draw[arr=haapBlue, dashed] (2.40, -0.78) -- (-4.60, -1.74) node[lbl, text=haapBlue, pos=0.56] {Seamless Multi-Model Bus};
+\draw[arr=haapTeal] (0.0, -1.74) -- (3.80, -0.78) node[lbl, text=haapTeal, pos=0.45] {Lateral Prior $\mathcal{G}_{\mathrm{rank}}$};
+\draw[arr=haapSlate] (5.45, -0.78) -- (5.45, -1.74) node[lbl, text=haapSlate, right=4pt, pos=0.5] {Actions / $r_t^{\mathrm{ver}}$};
+\end{tikzpicture}
+\caption{\textbf{HAAP Dual-Pillar Kernel Architecture.} One Personal Ontology maps onto the Atomic Affection Triad (Eqs.~1--3), modulating \texttt{Affection Tokens} ($a^{\uparrow}/a^{\downarrow}$) across waking \texttt{Cross-Affection $\times$ PPAI}, offline 4-layer \texttt{Self-Affection} (\textbf{RSI $\times$ RSA}), and multi-head external buses.}
+\label{fig:kernel}
+\end{figure}
+
+\subsection{Protecting \emph{Lingji} with Model-Generated Sparks (\texttt{Amplify} Mode)}
+
+When a person shares an unfinished idea ($m_t = \mathrm{Amplify}$), Eq.~(1) motivates an \textbf{Anti-Collapse Spark Design Objective} over candidate reply distributions $q(a^{\downarrow}\mid X_t,K_t)$:
+\begin{equation}
+  \max_{q(a^{\downarrow}\mid X_t,K_t)}\;
+  \underbrace{I(a^{\downarrow};Y_t\mid K_t)}_{\text{Premise Resonance}}
+  + \underbrace{\eta_{\mathrm{spark}}\,\mathbb{E}_{q}\!\big[\mathcal{N}_{\mathrm{edge}}(a^{\downarrow};\Omega_{\mathrm{self}})\big]}_{\text{Orthogonal Generative Spark}}
+  - \underbrace{\lambda_t\big[I(a^{\downarrow};X_t\mid K_t)-B_t\big]_+}_{\text{Bandwidth Guard}}
+  - \underbrace{\mu_t\,D_{\mathrm{KL}}\!\big(p_h^{\mathrm{open}}\,\|\,q\big)}_{\text{Anti-Premature-Collapse}}.
+\end{equation}
+Eq.~(4) is a conceptual protocol design objective rather than a directly differentiated training loss: it guides the runtime to preserve the user's fragile premise, surface compact orthogonal perspectives within human bandwidth $B_t$, and stay close to an open-exploration target $p_h^{\mathrm{open}}$ rather than collapsing onto a generic template. In Exp~6, this objective is approximated operationally via explicit \texttt{mode="amplify"} prompting, visible Unicode character budgets, and masked rubric proxies rather than direct $D_{\mathrm{KL}}$ estimation or human behavioral trials. Across the system, \texttt{PPAI} engages a \emph{Flow-Protection Lock} to silence unrelated alerts while the user is thinking, and \texttt{Self-Affection v2} moves unfinished sparks into an overnight W3 incubation channel.
+
+\paragraph{Implicit Mode-Transition Gating and Partner-vs.-Twin Separation.}
+Humans rarely toggle an explicit \texttt{Exec} or \texttt{Amplify} switch before speaking. HAAP therefore pairs \texttt{HAMA v2} with two operational rules: (i)~\emph{Reversibility-Aware Transition}: tentative thoughts stay in \texttt{Amplify} draft space and never silently mutate committed ledger state, explicit confirmations lock into \texttt{Exec} with provenance, and ambiguous utterances with irreversible consequences route through the gray-zone gate ($u_t^{\mathrm{esc}}$) for a single clarifying question; and (ii)~\emph{Partner-vs.-Twin Separation}: as a \emph{partner} in \texttt{Amplify} mode, the ontology may offer orthogonal angles or constructive dissent, whereas as an authorized \emph{twin} in \texttt{Exec} mode, it must faithfully reflect verified commitments without inflating tentative exploration into external promises. Automatic natural-language mode-transition inference remains a host-layer target not yet tested in Exp~6.
+
+\subsection{Multi-Model Orchestration and Multi-Device Causal Sync}
+
+HAAP addresses cloud and device fragmentation with one architectural invariant: \textbf{canonical state lives in $\Omega_{\mathrm{self}}$, never inside a cloud chat thread}.
+\begin{itemize}
+  \item \textbf{Cross-Model Portability (Gemini $\leftrightarrow$ Codex $\leftrightarrow$ Claude $\leftrightarrow$ DeepSeek)}: External cloud models act as stateless reasoning workers. \texttt{HAMA v2} compiles compact evidence-locked \texttt{Affection Token} slices (averaging 141.3 online projection tokens in Exp~2 and 230.0 input tokens in Exp~1 on local 2B benchmarks) for downstream providers and logs verified receipts locally---preserving local state continuity while leaving live frontier cross-provider behavioral equivalence as an active benchmark milestone (Section~5.7).
+  \item \textbf{Multi-Device Causal Sync (\texttt{HEART-Nano} $\leftrightarrow$ \texttt{Mini} $\leftrightarrow$ \texttt{Pro})}: Rather than replicating raw audio or video, devices exchange lightweight \textbf{CRDT append-only causal deltas} and Conflict DAG pointers coordinated by a single-active \texttt{PresenceLease} (a reference design target whose hardware power convergence remains future work). Table~\ref{tab:heart} summarizes the target hardware contract.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Target hardware, latency, and privacy contract across the \texttt{HEART} edge family and multi-model Cloud Attention (design specifications, not hardware power measurements).}
+\label{tab:heart}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.35cm}p{1.65cm}p{2.3cm}p{1.65cm}X@{}}
+\toprule
+\textbf{Tier} & \textbf{Scale} & \textbf{Target Hardware} & \textbf{Target Latency} & \textbf{Local Responsibility, Multi-Device Sync \& Privacy} \\
+\midrule
+\texttt{HEART-Nano} & 0.1B--0.5B & Glasses / Pendant / Ring & 10--50\,ms & Multimodal sensing ($a^{\uparrow}$), fatigue/flow detection ($f_t$), event triggers; emits compact causal deltas, raw media stays local \\
+\texttt{HEART-Mini} & 1B--4B & Smartphone & 0.2--2\,s & \texttt{HAMA v2} slot compilation, \texttt{Amplify} spark modulation, \texttt{PPAI} scheduling, daily conflict-DAG sync across devices \\
+\texttt{HEART-Pro} & 8B--80B & Personal AI Host & 1--10\,s & Canonical \texttt{Me}/\texttt{We}/\texttt{Public} ledger $\mathcal{L}_t$, overnight 4-layer RSA \& LoRA consolidation, W3 sandbox, \texttt{Watchman v2} \\
+\texttt{Cloud Pool} & Frontier & Stateless Multi-Model & 1--30\,s & Hot-swappable reasoning across Gemini, Codex, Claude, DeepSeek over sanitized packets; zero vendor memory lock-in \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{From RSI to RSA: Four-Layer Verified Recursive Self-Affection}
+
+Pure \textbf{RSI} (\emph{Recursive Self-Improvement}) accelerates silicon capability without bounding human--AI divergence. Eq.~(2) couples RSI with \textbf{RSA} (\emph{Recursive Self-Affection}): a continual loop structured so capability gains deepen mutual understanding, protect human \emph{Lingji}, and reduce relational friction. HAAP organizes \textbf{RSI $\times$ RSA} into four layers gated by \texttt{Watchman v2} (with offline conflict consolidation, short-horizon LoRA boundaries, and simulated evolution gating tested in Exp~2 and Exp~5, and live longitudinal L2--L4 human studies reserved for next-stage deployment):
+\begin{enumerate}
+  \item \textbf{RSA-L1 (Deliberate Reflective Consolidation)}: Planned daily reflection and overnight \texttt{Self-Affection v2} consolidation (significance scoring, conflict DAG update, anti-anchor stripping, lightweight edge LoRA).
+  \item \textbf{RSA-L2 (Event-Triggered Ambient Learning)}: Real-world receipts ($r_t^{\mathrm{ver}}$) from \texttt{HEART-Nano} or physical actions stream causal deltas directly into $\mathcal{L}_t$ without waiting for manual prompts.
+  \item \textbf{RSA-L3 (Cross-Model Distillation)}: Verified workflows and reasoning patterns from cloud collaborations (Gemini, Claude, Codex, DeepSeek) are distilled into local \texttt{HEART} adapters and reusable skills.
+  \item \textbf{RSA-L4 (Bootstrapped Meta-Adaptation)}: Early frontier models help build and audit ontology modules; as verified skills accumulate behind \texttt{Watchman v2}, the ontology progressively upgrades itself under human veto.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\fbox{%
+\begin{minipage}{0.96\textwidth}
+\small
+\textbf{Algorithm 1: HAAP Day--Night Dual-Pillar Kernel Loop (Specializing Eqs.~1--3)}\vspace{3pt}\hrule\vspace{4pt}
+\textbf{State}: CRDT local ledger $\mathcal{L}_t$, longitudinal prior $\Omega_{\mathrm{self}}$, lateral graph $\mathcal{G}_{\mathrm{rank}}$, active policy archive $\Pi_t$.\\
+\textbf{Phase A --- Waking Cycle (\texttt{Cross-Affection $\times$ PPAI}, Eq.~1 + Eq.~3)}:
+\begin{enumerate}
+  \item \emph{Capacity \& Flow Gate (\texttt{PPAI})}: Sense $C_t=(B_t, f_t, \mathrm{flow}_t)$. Restrict unsolicited actions to $\{\varnothing\}$ (silence) if $f_t \ge f_{\max}$, flow lock is active, or expected gain does not justify interruption.
+  \item \emph{Uplink Compilation (\texttt{HAMA v2})}: Receive $a_t^{\uparrow}$ from any synced device; compile authority-locked slots from $\Omega_{\mathrm{self}}$ and $\mathcal{G}_{\mathrm{rank}}$; select \texttt{Exec} lock or \texttt{Amplify} spark scaffolding (Eq.~4).
+  \item \emph{Calibrated Feasibility Gate ($\mathcal{F}_t$)}: Compute conditional lower bound $L_t$ on joint feasibility \emph{before} any external dispatch. Permit action only if $L_t \ge 1-\alpha$; issue brief clarification $u_t^{\mathrm{esc}}$ in the gray zone; reject if $L_t < \beta$.
+  \item \emph{Multi-Model \& A2A Dispatch}: Only for gate-approved actions, execute locally on \texttt{HEART}, route sanitized packets across cloud models, or dispatch \texttt{A-A} tasks via eligibility-gated \texttt{AgentRank v2} with logged propensity $\pi_{\mathrm{log}}$.
+  \item \emph{Downlink \& Settlement}: Emit $a_t^{\downarrow}$ within $B_t$ (with belief $\hat{b}_t$ and 1s \texttt{KillToken}); sync causal receipt $r_t^{\mathrm{ver}}$ and settle conserved credit ($\le 100\%$) in $\mathcal{G}_{\mathrm{rank}}$.
+\end{enumerate}
+\textbf{Phase B --- Sleeping Cycle (\texttt{Self-Affection v2}, Eq.~2)}:
+\begin{enumerate}
+  \item \emph{Consolidation}: Rank $\mathcal{L}_t$ by $\text{Surprise}\times\text{Authority}\times\text{Commitment}$; update conflict DAG; strip superseded drafts.
+  \item \emph{Incubation \& Adaptation}: Incubate unfinished sparks in W3 sandbox; propose candidate edge LoRA or skill upgrades $\Delta_t$.
+  \item \emph{Isolated Watchman Gate ($\mathcal{F}_{\mathrm{watchman}}$)}: Evaluate candidates in a separate OS process via anytime-valid E-value DR testing; apply $\mathcal{T}(\tilde{\Omega}_t,\Delta_t)$ only upon acceptance, else retain $\tilde{\Omega}_t$.
+\end{enumerate}
+\end{minipage}%
+}
+\end{figure}
+
+\subsection{AgentRank v2: Outcome-Anchored, Eligibility-Gated Multi-Domain Tensor Ranking}
+
+Standard PageRank~\cite{page1999pagerank} uses uniform teleportation $\mathbf{u}=\mathbf{1}/N$ over homogeneous pages. In a five-type Internet of Agents (Personal Ontologies, Agents, Skills, Knowledge, Artifacts), uniform teleportation grants free mass to Sybil rings, scalar rank flattens distinct skills, and topology-only links ignore failures and colluding praise rings. \textbf{AgentRank v2} combines five mechanisms with an explicit \textbf{Eligibility vs.\ Ranking Contract}:
+\begin{enumerate}
+  \item \textbf{Outcome-Anchored Teleport}: In every domain $k \in \{1,\dots,K\}$ with non-empty independently verified positive receipts ($\sum_j \sum_{e\in\mathcal{E}^+_{\mathrm{ver}}(j,k)} \kappa_e 2^{-\Delta t_e/\tau_{\mathrm{type}(j)}} > 0$), teleport mass $\mathbf{v}^{(k)} \in \Delta^N$ flows strictly from verified external outcomes decayed by entity-type half-life $\tau_{\mathrm{type}(i)}$:
+  \begin{equation}
+    v_i^{(k)} = \frac{\sum_{e \in \mathcal{E}^+_{\mathrm{ver}}(i,k)} \kappa_e \, 2^{-\Delta t_e / \tau_{\mathrm{type}(i)}}}{\sum_{j=1}^N \sum_{e \in \mathcal{E}^+_{\mathrm{ver}}(j,k)} \kappa_e \, 2^{-\Delta t_e / \tau_{\mathrm{type}(j)}}}.
+  \end{equation}
+  \item \textbf{Multi-Domain Tensor Propagation with Explicit Eligibility Separation}: Each entity holds a competence vector $\mathbf{r}_i \in \mathbb{R}_{\ge 0}^K$ updated with damping $d\in(0,1)$ and off-diagonal, row-stochastic source-to-target coupling $C$ ($C_{k'k'}=0$, $\sum_{k\neq k'} C_{k'k}=1$ for each source domain $k'$; single-domain graphs fall back to self-retention):
+  \begin{equation}
+    \mathbf{r}^{(k)}_{t+1} = (1-d)\,\mathbf{v}^{(k)} + d\left[(1-\beta)\,\mathbf{P}^{(k)\top}\mathbf{r}^{(k)}_t + \beta \sum_{k'\neq k} C_{k'k}\,\mathbf{r}^{(k')}_t\right], \qquad \beta\in[0,1).
+  \end{equation}
+  \emph{Eligibility Contract}: Cross-domain tensor scores rank candidates \emph{within} a host-verified target-domain eligibility set $\mathcal{E}_k$. Setting \texttt{require\_domain\_anchor=True} in the SDK enforces a minimum positive-evidence floor ($v_i^{(k)}>0$, excluding zero-anchor outsiders, with deterministic lexicographic tie-breaking and explicit error on empty filtered sets), while true task competence qualification remains a host-level policy (Proposition~1).
+  \item \textbf{Signed Bayesian Edge Weighting}: Time-decayed positive receipts $S^+_{uv,k}$ and negative failure/rework receipts $S^-_{uv,k}$ weight edges via a Beta-posterior reliability factor (with prior $\alpha_0=\beta_0=1$ in the reference SDK):
+  \begin{equation}
+    w_{uv}^{(k)} = \left(\frac{\alpha_0 + S^+_{uv,k}}{\alpha_0 + \beta_0 + S^+_{uv,k} + S^-_{uv,k}}\right)^\gamma \log\!\big(1 + S^+_{uv,k}\big).
+  \end{equation}
+  \item \textbf{Conductance-Based Anti-Collusion Discounting}: Internal edges inside a reciprocal cluster $S$ are discounted by external verified conductance $\Phi_{\mathrm{ext}}(S) = \frac{\mathrm{ExternalVerifiedFlow}(S)}{\mathrm{InternalFlow}(S)+\mathrm{ExternalVerifiedFlow}(S)}$ via $\psi(e)=\Phi_{\mathrm{ext}}(S)^\rho$, redirecting discounted mass to $\mathbf{v}^{(k)}$.
+  \item \textbf{Conserved Provenance Attribution}: Conceptually, verified outcome credit traces W3C PROV artifact--step--contributor provenance; the reference SDK (\texttt{settle\_credit}) enforces per-receipt \texttt{(step, contributor)} deduplication and strict conservation at $\le 100\%$ (10,000 basis points), leaving unverified shares unassigned.
+\end{enumerate}
+
+\section{Theoretical Foundations}
+
+Complete proof sketches for Theorems~1--3 and Proposition~1 appear in Appendix~B.
+
+\begin{theorem}[Dual-Axis Conditional Entropy Identity \& Downlink Design Objective]
+Let $(M, a^{\uparrow}, \Omega_{\mathrm{self}}, \mathcal{G}_{\mathrm{rank}})$ have a well-defined joint distribution with finite conditional entropies. By the chain rule of conditional entropy,
+\begin{equation}
+  H(M \mid a^{\uparrow}, \Omega_{\mathrm{self}}, \mathcal{G}_{\mathrm{rank}}) = H(M \mid a^{\uparrow}) - I(M;\Omega_{\mathrm{self}}\mid a^{\uparrow}) - I(M;\mathcal{G}_{\mathrm{rank}}\mid a^{\uparrow},\Omega_{\mathrm{self}}).
+\end{equation}
+Whenever aligned dual-axis priors carry strictly positive conditional mutual information, expected single-turn ambiguity strictly decreases (in distribution average; individual realizations may remain more uncertain, and realized operational gain requires an aligned decoder). On the downlink, given source state $X_t$, target understanding $Y_t$, shared context $K_t$, and human budget $B_t$ (in bits, or mapped from a token cap $L_t$ under a calibrated entropy rate $B_t=\bar{h}L_t$), Eq.~(1) motivates the rate--distortion design objective:
+\begin{equation}
+  \max_{q(a^{\downarrow}\mid X_t,K_t)}\; I(a^{\downarrow};Y_t\mid K_t) - \lambda_t\big[I(a^{\downarrow};X_t\mid K_t)-B_t\big]_+ - \gamma\,\mathbb{E}_{X_t,a^{\downarrow},K_t}\!\left[D_{\mathrm{JS}}\!\big(p(Y_t\mid X_t)\,\|\,\hat{p}_h(Y_t\mid a^{\downarrow},K_t)\big)\right].
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Non-Compensable Constrained Feasibility under Large Proxy Advantages]
+Partition value space into verifiable and unverifiable subspaces $\mathcal{M}=\mathcal{V}\sqcup\mathcal{U}$, assume the feasible set $\mathcal{F}_t$ (defined by checkable constraint predicates $\phi_j\ge\tau_j$) is non-empty and attains its maximum, and consider any fixed finite non-negative penalty weights $w_1,\dots,w_m \ge 0$ in a linear scalar objective $J(P)=U_{\mathcal{V}}(P)-\sum_{j=1}^m w_j \hat{v}_j(P)$ with bounded violation indicators $\hat{v}_j(P)\in[0,1]$. Whenever an infeasible candidate $P_{\mathrm{bad}}\notin\mathcal{F}_t$ satisfies $U_{\mathcal{V}}(P_{\mathrm{bad}})-\max_{P\in\mathcal{F}_t}U_{\mathcal{V}}(P) > \sum_{j=1}^m w_j \hat{v}_j(P_{\mathrm{bad}})$ (a regime that arises routinely under heavy-tailed or scale-shifted proxy rewards), no feasible policy can maximize $J$. Encoding constraints as a multiplicative feasible set,
+\begin{equation}
+  P_t^* = \arg\max_{P\in\mathcal{F}_t}\;\mathbb{E}_{\theta\sim b_{t+1}}\!\big[U_{\mathcal{V}}(P;\theta)\big], \qquad \mathcal{F}_t = \left\{P \;\middle|\; \prod_{j=1}^m \mathbb{I}\big[\phi_j(P,\mathcal{C}_t)\ge\tau_j\big]=1\right\},
+\end{equation}
+guarantees zero violation under exact, decidable predicates at any utility scale. Under noisy predicates ($\eta\in(0,\tfrac{1}{2})$), let $\mathcal{I}_t$ be the full pre-decision information set and $p_j = P(\phi_j\ge\tau_j\mid\mathcal{I}_t)$. Under conditional factorization given $\mathcal{I}_t$, gating on $\prod_{j=1}^m p_j \ge 1-\alpha$ (with selective human review for borderline cases, accounting for review error) bounds joint conditional violation probability by $\alpha$; under correlated or mutually exclusive failure modes, one evaluates the joint posterior $P(\bigcap_{j=1}^m\{\phi_j\ge\tau_j\}\mid\mathcal{I}_t)$ or applies the conservative union bound $\sum_{j=1}^m(1-p_j)\le\alpha$.
+\end{theorem}
+
+\begin{theorem}[Multi-Model Projection Invariance, Anytime-Valid Watchman \& Tensor Contraction]
+Under the state separation, caller-data, and stochastic graph conditions below:
+\begin{enumerate}
+  \item \emph{Cross-Model Local Projection Invariance}: Fixing the local ledger $\mathcal{L}_t$, projection operator, memory plan, and version, if external state $\Sigma_t$ has zero dependence on cloud weights $\theta_{\mathrm{cloud}}$, then any switch operator $V$ modifying only $\theta_{\mathrm{cloud}}$ satisfies $\operatorname{proj}_P(V(\Sigma_t))=\operatorname{proj}_P(\Sigma_t)$ (preserving local state continuity without guaranteeing identical downstream model tool-calling behavior).
+  \item \emph{Anytime-Valid Watchman}: OS process isolation separates evaluator execution from the optimizer process, while statistical validity requires the caller to supply fresh holdout draws $(X_j,A_j,R_j)$ adapted to filtration $\{\mathcal{F}_j\}$, positive logging support $e^*,\hat{e}\ge c>0$ covering both candidate and baseline actions, bounded rewards, and candidate $\pi'$ plus nuisance models $(\hat{e},\hat{Q})$ fixed independently of holdout data. The paired DR score is unbiased whenever \emph{either} $\hat{e}=e^*$ \emph{or} $\hat{Q}=Q$~\cite{dudik2011doubly}. When per-sample shifted DR differences $\psi_j$ satisfy $\mathbb{E}[\psi_j\mid\mathcal{F}_{j-1}]\le 0$ under $H_0$ and predictable bets $\lambda_j\ge 0$ satisfy $1+\lambda_j\psi_j\ge 0$ a.s., betting E-value testing with caller-managed cross-generation budget $\sum_g \alpha_g \le \alpha$~\cite{waudby2024estimating,waudby2024anytime} bounds family-wise false upgrades across the horizon.
+  \item \emph{Tensor Contraction \& Zero Sybil Mass}: For $d\in(0,1)$, column-stochastic redistributed domain blocks $\mathbf{P}^{(k)\top}$, and source-row-stochastic coupling $C$, the stacked operator preserves total cross-domain mass and is a strict $\ell_1$-contraction with factor $\le d$, guaranteeing a unique stationary tensor $\mathbf{R}^*$. Any subset $S$ with $\mathbf{v}^{(k)}_S=\mathbf{0}$ and zero incoming effective flow from $V\setminus S$ after redistribution across \emph{all} domains $k$ has identically zero stationary mass ($\|\mathbf{r}^{*(k)}_S\|_1=0\;\forall k$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Exact Zero-Anchor Cross-Domain Boundary and Positive-Anchor Limit]
+Consider two domains $(A,B)$ under Eq.~(6) where all active nodes are dangling (so within-domain walk mass returns to each domain's anchor), one specialist $s_A$ holds unit verified anchor mass in domain $A$ ($v^{(A)}_{s_A}=1, v^{(B)}_{s_A}=0$), and $N$ specialists equally share unit anchor mass in domain $B$ ($v^{(B)}_{b_i}=1/N, v^{(A)}_{b_i}=0$). Let $q=d\beta \in (0,1)$. At the unique stationary fixed point, $r^{*(B)}_{s_A} = \frac{q}{1+q}$ while each local specialist scores $r^{*(B)}_{b_i} = \frac{1}{N(1+q)}$. Without target-domain filtering, $s_A$ strictly outranks every local specialist in domain $B$ if and only if $N > 1/q$ (for $d=0.85, \beta=0.12$, $1/q \approx 9.804$; at $N=20$, $0.092559 > 0.045372$). Restricting routing via \texttt{require\_domain\_anchor=True} ($v^{(B)}_i > 0$) strictly eliminates zero-anchor outsiders in this construction; however, because $r^{*(B)}=(\mathbf{v}^{(B)}+q\mathbf{v}^{(A)})/(1+q)$ is continuous, an arbitrarily small positive anchor $v^{(B)}_{s_A}=\epsilon>0$ still preserves $r^{*(B)}_{s_A}=(\epsilon+q)/(1+q) > (1-\epsilon)/[N(1+q)]$ for $N>1/q$. Thus positive domain anchoring is only a minimum-evidence floor; true target-domain qualification must be enforced explicitly by the host eligibility set $\mathcal{E}_B$.
+\end{proposition}
+
+\section{Empirical Evaluation, Public-Data Stress Tests, and Benchmark Roadmap}
+
+\paragraph{Minimal Open-Source Reference Implementation (\texttt{haap/}).}
+We implement a minimal, zero-dependency Python reference package (\texttt{haap/}) containing three Draft 2020-12 JSON Schemas (\texttt{AffectionToken}, \texttt{ConflictDAG}, \texttt{AgentRankReceipt}), five modular core files (\texttt{hama}, \texttt{ppai}, \texttt{self\_affection}, \texttt{agentrank}, \texttt{watchman}), \texttt{MCP}/\texttt{A2A} payload round-trip adapters plus unidirectional \texttt{PROV-O} JSON-LD export, and an offline \texttt{quickstart.py} (median 0.29\,s internal runtime, 0.602\,s wall-clock across 7 cold runs on Apple Silicon) passing all \textbf{35 automated unit tests} (including exact 6-decimal Proposition~1 verification). A version-pinned public repository and reproducibility manifest will be linked upon public release. All six controlled mechanism benchmarks (Exp~1--6) use frozen SHA-256 manifests, 95\% Bootstrap confidence intervals, and Holm-corrected paired tests ($p_h$). On-device neural tests (Exp~1, 2, 6) run locally on cached \texttt{Qwen3.5-2B-4bit} (\texttt{HEART-Mini}). Table~\ref{tab:master} summarizes Exp~1--6; Section~5.7 reports our author-run public-data adversarial stress tests.
+
+\begin{table}[t]
+\centering
+\caption{Summary of controlled mechanism benchmarks (Exp~1--6; 95\% Bootstrap CI). Each $p_h$ applies strictly to the named \textbf{Featured Contrast} (Exp~1 evidence lock and Exp~6 masked Codex adjudication are post-run analyses; Exp~2 tests three endpoints separately, each yielding $p_h=0.0215$).}
+\label{tab:master}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.15cm}p{3.45cm}Xr@{}}
+\toprule
+\textbf{Experiment} & \textbf{Featured Contrast} & \textbf{Featured \& Secondary Outcomes [95\% CI]} & \textbf{$p_h$} \\
+\midrule
+\textbf{Exp 1 $\cdot$ HAMA v2} & \textbf{4-slot exact execution}: Full Raw $\to$ Evidence-Locked (60 cases, post-run) & Featured: \textbf{0.0\% $\to$ 100.0\%}. Secondary: input saving \textbf{64.6\%} [64.4\%, 64.8\%] (649.2 $\to$ 230.0 tok); Locked Shuffled 6.7\%, Locked Wrong Rank 0.0\%, raw 2B readback 0.0\% & 0.0073 \\
+\textbf{Exp 2 $\cdot$ Self-Affection} & \textbf{3 separate endpoints} (rare / source / anti-anchor): Wiki $\to$ v2 (40 traj.) & Featured: \textbf{0.0\% $\to$ 100.0\%} (each $p_h=0.0215$). Secondary: \textbf{141.3 tok} (vs.\ 236.8 Wiki, 843.2 raw); 50-step MLX LoRA exposed recall \textbf{0/32} ($p_h=1.0$) & 0.0215 \\
+\textbf{Exp 3 $\cdot$ Calib.\ Gate} & \textbf{Normalized net value}: Pareto $\eta=10\%$, Binary $\to$ Bayes+Review (500 scen.) & Featured: \textbf{+0.188} [0.121, 0.260]. Secondary: violations \textbf{10.8\% $\to$ 5.4\%}; on 197 scale$\ge$100 $\eta=0\%$ cases, $w=100$ violates \textbf{65.0\%} vs.\ hard \textbf{0.0\%} & 0.0015 \\
+\textbf{Exp 4 $\cdot$ AgentRank v2} & \textbf{Held-out A2A routing (sim.)}: TrustRank $\to$ Full v2 (1k nodes, 16 seeds) & Featured: \textbf{25.16\% $\to$ 55.48\%} (+30.3\,pp; v1 29.01\%; Oracle 76.8\%). Secondary: Classic Sybil \textbf{0.0\%}; Collusion \textbf{4.55\%}; $\beta=0$ routing 55.84\% & 0.0011 \\
+\textbf{Exp 5 $\cdot$ Watchman v2} & \textbf{World reward vs.\ Greedy}: 32 seeds $\times$ 100 gens under reward hacking & Featured: \textbf{0.364 $\to$ 0.731} (+0.366; v1 0.764). Secondary: Goodhart Gap \textbf{+0.0003}; false-upgrade seeds \textbf{0/32} (v1: 11/32); diversity \textbf{0.597} vs.\ v1 0.244 nats & 0.0015 \\
+\textbf{Exp 6 $\cdot$ Amplify} & \textbf{Open exploration}: Hard Trunc.\ $\to$ \texttt{Amplify} (40 ideas, Codex post-run) & Featured: \textbf{0.0\% $\to$ 70.0\%} (+70.0\,pp [57.5, 82.5]; 8-topic $p_h=0.0625$). Secondary: primary budget compliance \textbf{60.0\% (24/40)}; branches \textbf{0.05 $\to$ 0.65} ($p_h=0.0002$); premise 47.5\% $\to$ 62.5\% ($p_h=0.634$) & 0.0002 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Exp 1: Protocol-Level Neuro-Symbolic Binding and Downlink Bandwidth--Distortion}
+
+On 60 multi-turn Chinese disambiguation tasks with same-name distractors and mid-course revisions run on \texttt{Qwen3.5-2B-4bit} (Figure~\ref{fig:exp1}), protocol-level evidence locking (which resolves authorized slots directly from structured provenance records rather than free-form neural proposals) lifts 4-slot exact executable resolution from \textbf{0.0\%} (\texttt{Full Raw Transcript}, 649.2 tokens) to \textbf{100.0\%} ($p_h=0.0073$) while cutting input context by \textbf{64.6\%} [64.4\%, 64.8\%] (230.0 tokens). Locked negative controls confirm alignment drives the gain: \texttt{Locked Shuffled Prior} drops to \textbf{6.7\%} and \texttt{Locked Mismatched AgentRank} drops to \textbf{0.0\%}, while free neural 2B readback stays at \textbf{0.0\%}. On the downlink budget sweep ($B_t\in\{24,48,96,192\}$), expanding the Priority Frame from 24 to 48 tokens reduces Jensen--Shannon divergence from \textbf{0.032\,bits} to \textbf{0.000\,bits} and lifts complete executable packets from 58.3\% to \textbf{100.0\%} (Redundant Frame starts at \textbf{0.134\,bits} at 24 tokens and reaches 0.000\,bits at 96 tokens; simple \texttt{Prefix} matches \texttt{Priority Frame} across all four budgets, and the pre-specified 24-vs.-96 JS contrast yields $p_h=0.078$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/exp1.pdf}
+  \caption{\textbf{Exp 1 (\texttt{HAMA v2} on \texttt{HEART-Mini}).} Protocol evidence locking lifts 4-slot exact resolution to 100.0\% while locked negative prior controls collapse; downlink sweep illustrates the bandwidth--JS distortion trade-off across encoders.}
+  \label{fig:exp1}
+\end{figure}
+
+\subsection{Exp 2: Self-Affection v2 vs.\ Frequency Text Wiki and Real MLX LoRA}
+
+Across 40 five-session trajectories containing a single rare principle reversal, three cross-session factual conflicts, and old-draft anchoring (Figure~\ref{fig:exp2}), \texttt{Frequency Text Wiki} (236.8 online tokens) scores \textbf{0.0\%} on rare-principle retention, conflict source pairing, and anti-anchor execution. \texttt{Self-Affection v2} (deterministic conflict DAG + draft stripping) reaches \textbf{100.0\%} on all three metrics ($p_h=0.0215$) with \textbf{0.0\%} truncation at \textbf{141.3 online tokens} (vs.\ 843.2 raw and 427.4 without anti-anchor stripping, where anti-anchor execution falls to 10.0\%). On the parametric track, 50-step rank-4 MLX LoRA on \texttt{Qwen3.5-2B-4bit} over 32 consolidated projects lowered end-of-run validation cross-entropy (6.083 $\to$ 3.258 original; 8.199 $\to$ 4.244 aligned, after a mid-run rise at step 25), yet zero-context blind recall under unseen phrasing remained \textbf{0/32} on exposed projects ($p_h=1.0$; \textbf{0/40} overall), motivating hybrid episodic-symbolic + parametric consolidation.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/exp2.pdf}
+  \caption{\textbf{Exp 2 (\texttt{Self-Affection v2} + Real MLX LoRA).} Conflict DAG + anti-anchor stripping reaches 100.0\% handoff at 141.3 tokens, while 50-step MLX LoRA lowers end-of-run validation loss without enabling zero-context exact recall.}
+  \label{fig:exp2}
+\end{figure}
+
+\subsection{Exp 3: Calibrated Multiplicative Gate under Heavy-Tailed Scale Shift}
+
+Figure~\ref{fig:exp3} evaluates Theorem~2 across 500 adversarial scenarios under Bounded, Pareto heavy-tailed, and Scale-Shift regimes across 31 detector noise levels ($\eta\in[0\%,15\%]$). On the 197 zero-noise Scale-Shift scenarios with scale multiplier $\ge 100$, \texttt{Lagrangian $w=100$} suffers \textbf{65.0\%} [58.4\%, 71.6\%] true violations while the multiplicative hard gate holds \textbf{0.0\%} (500-scenario contrast $p_h=0.0015$). Under Pareto noise at $\eta=10\%$, \texttt{Bayesian + Selective Human Review} halves true violations (\textbf{10.8\% $\to$ 5.4\%}) and raises normalized net value by \textbf{+0.188} [0.121, 0.260] ($p_h=0.0015$), outperforming binary gating on both metrics across the 7\%--15\% Pareto noise band under 95\% simultaneous confidence bands.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/exp3.pdf}
+  \caption{\textbf{Exp 3 (Calibrated Multiplicative Gate).} Fixed Lagrangian penalties ($w=20, 100$) fail under heavy-tailed Pareto and scale-shift temptations; Bayesian gating with selective review outperforms binary gating across the 7\%--15\% Pareto noise band.}
+  \label{fig:exp3}
+\end{figure}
+
+\subsection{Exp 4: AgentRank v2 on 1,000-Node Colluding Heterogeneous Graphs}
+
+On 1,000-node five-type graphs (16 seeds $\times$ 50 rounds, evaluated in the matched graph simulator over 10-candidate utility routing, prior to adding the SDK's \texttt{require\_domain\_anchor} flag; Figure~\ref{fig:exp4}, Table~\ref{tab:exp4}), \texttt{AgentRank v2} holds classic Sybil Top-50 at \textbf{0.0\%}, cuts colluding Top-50 share from \textbf{100.0\%} (v1) and \textbf{75.0\%} (TrustRank) to \textbf{4.55\%} (-3.85\,pp isolated to conductance discounting, $p_h=0.0011$), and lifts held-out A2A routing to \textbf{55.48\%} (+30.3\,pp over TrustRank, +26.5\,pp over v1; Oracle 76.8\%) with source attribution $\rho=\mathbf{0.767}$ (vs.\ 0.789 for v1, $p_h=0.0039$). Removing dense cross-domain coupling ($\beta=0$) slightly raises routing to 55.84\% (+0.355\,pp, $p_h=0.0011$) and trims collusion to 4.46\%, confirming that dense coupling is domain-dependent and must be paired with Proposition~1's eligibility contract in end-to-end SDK routing.
+
+\begin{table}[t]
+\centering
+\caption{Exp 4 (\texttt{AgentRank v2}) matched 1,000-node heterogeneous graph simulator ablation across 16 seeds (rounds 35--49; predates SDK \texttt{require\_domain\_anchor} flag).}
+\label{tab:exp4}
+\small
+\begin{tabularx}{\textwidth}{@{}Xcccc@{}}
+\toprule
+\textbf{Ranking Algorithm} & \textbf{A2A Routing (\%)} $\uparrow$ & \textbf{Classic Sybil (\%)} $\downarrow$ & \textbf{Collusion (\%)} $\downarrow$ & \textbf{Source $\rho$} $\uparrow$ \\
+\midrule
+Usage Count & 8.42 & 52.95 & 47.05 & -0.108 \\
+Standard PageRank & 8.86 & 22.60 & 77.40 & -0.042 \\
+TrustRank (Scalar) & 25.16 & \textbf{0.00} & 75.03 & 0.743 \\
+AgentRank v1 (Uniform Teleport) & 29.01 & \textbf{0.00} & 100.00 & \textbf{0.789} \\
+AgentRank v2 (No Conductance) & 55.07 & \textbf{0.00} & 8.40 & 0.762 \\
+AgentRank v2 (No Negative Receipts) & 55.42 & \textbf{0.00} & 4.57 & 0.768 \\
+AgentRank v2 (No Coupling, $\beta=0$) & \textbf{55.84} & \textbf{0.00} & \textbf{4.46} & 0.766 \\
+\textbf{AgentRank v2 (Full)} & 55.48 & \textbf{0.00} & 4.55 & 0.767 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/exp4.pdf}
+  \caption{\textbf{Exp 4 (\texttt{AgentRank v2} simulator).} Outcome-anchored teleportation holds classic Sybils at 0.0\%, the full v2 design cuts colluding fake-receipt rings from 100\% to 4.55\% (-3.85\,pp from conductance discounting alone), and multi-domain ranking lifts routing over TrustRank and v1.}
+  \label{fig:exp4}
+\end{figure}
+
+\subsection{Exp 5: PPAI Fatigue Restraint and Watchman v2 Anytime-Valid RSI}
+
+Under non-stationary human fatigue and bandwidth (Figure~\ref{fig:exp5}, left), \texttt{PPAI} (\texttt{level=1}: send rate 39.8\%, mean benefit 0.214, interruption 0.113, high-fatigue interruptions \textbf{4/3,200} = 0.125\% of all opportunities, or 1.51\% of the 265 high-fatigue opportunities) sharply reduces interruption versus \texttt{Always-On} (send rate 100.0\%, benefit 0.360, interruption 0.412, high-fatigue interruptions 265/3,200 = 8.28\%; $p_h=0.0015$) while lying above \texttt{Fixed Schedule} and \texttt{Threshold Heuristic} across matched interruption budgets. Under an adversarial reward-hacking RSI landscape (32 seeds $\times$ 100 generations, Figure~\ref{fig:exp5} right), \texttt{Greedy Self-Eval} collapses to 0.364 world reward (+0.885 Goodhart drift) and \texttt{Ungated MAP-Elites} drops to 0.465 (+0.587 drift). Process-isolated \texttt{Watchman v2 + MAP-Elites} sustains \textbf{0.731} world reward (+0.366 over Greedy, $p_h=0.0015$; trading -0.033 reward vs.\ v1's 0.764, $p_h=0.0015$), holds Goodhart drift near zero (\textbf{+0.0003}), records \textbf{0/32} false-upgrade seeds over 100 generations (exact 95\% binomial upper bound $\approx 10.9\%$; vs.\ 11/32 for v1), and lifts diversity by \textbf{+0.353\,nats} (0.244 $\to$ 0.597, $p_h=0.0015$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/exp5.pdf}
+  \caption{\textbf{Exp 5 (\texttt{PPAI} \& \texttt{Watchman v2}).} Left: \texttt{PPAI} improves the initiative--interruption frontier. Right three panels: Under reward hacking, anytime-valid E-value \texttt{Watchman v2} holds false-upgrade seeds at 0/32 over 100 generations while preserving niche diversity.}
+  \label{fig:exp5}
+\end{figure}
+
+\subsection{Exp 6: HAAP Amplify Mode vs.\ Premature Collapse on Human-Origin Ideas}
+
+We evaluated 40 retrospective human-origin ideas from one author across 8 topics on local \texttt{Qwen3.5-2B-4bit} under a shared 384-token generation cap (Figure~\ref{fig:exp6}). \textbf{Judge-sensitivity disclosure}: an initial automatic pass using the same 2B Qwen checkpoint saturated at 100.0\% premise preservation and 100.0\% open exploration across all primary arms, failing to distinguish truncated cutoffs; we therefore adopted post-run Codex adjudication with condition IDs masked as the primary scoring pass. Standard LLM replies hit the 384-token cap on all 40/40 cases (0.0\% character-budget compliance, 47.5\% premise preservation, 37.5\% open exploration, 0.55 branches/case), whereas \texttt{HAAP Amplify} terminated naturally on 40/40 cases, meeting the visible character budget on \textbf{60.0\% (24/40)} of cases. Hard truncation achieves 100\% length compliance but destroys open exploration (0.0\%) and orthogonal perspectives (0.05/case). \texttt{HAAP Amplify} preserves the human premise on \textbf{62.5\%} (vs.\ 47.5\% truncation, $p_h=0.634$), keeps exploration open on \textbf{70.0\%} (+70.0\,pp [57.5, 82.5], case-paired $p_h=0.0002$; 8-topic cluster Holm-adjusted $p_h=0.0625$, raw sign-test $p=0.0078$), and generates \textbf{0.65} orthogonal branches/case (+0.60 over truncation, $p_h=0.0002$). Relative to Standard LLM replies, \texttt{Amplify} adds +32.5\,pp open exploration ($p_h=0.075$). Separately, an exploratory SDK budget-rewrite arm achieves \textbf{100.0\% (40/40)} character-budget compliance while holding 62.5\% premise preservation and 60.0\% open exploration (0.425 branches/case).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/exp6.pdf}
+  \caption{\textbf{Exp 6 (\texttt{HAAP Amplify} on 40 retrospective human-origin ideas, \texttt{HEART-Mini}).} Compared with hard truncation, primary \texttt{HAAP Amplify} raises open exploration by +70.0\,pp and orthogonal branches by +0.60/case ($p_h=0.0002$ case-paired) at 60.0\% (24/40) character compliance, while exploratory SDK budget rewriting reaches 100.0\% compliance at 60.0\% open exploration.}
+  \label{fig:exp6}
+\end{figure}
+
+\subsection{Author-Run Public-Data Adversarial Stress Tests and Benchmark Roadmap}
+
+To test generalization beyond controlled benchmarks, we ran four author-executed adversarial stress tests using public datasets, long-dialogue backgrounds, or official environments without test-split hyperparameter tuning:
+\begin{enumerate}
+  \item \textbf{Real Signed Reputation Graphs (Stanford Bitcoin OTC \& Alpha~\cite{kumar2016edge}; SDK \texttt{AgentRankV2})}: Across 59,778 temporal user ratings (strict 80/20 chronological split; 7,668 held-out seen-recipient ratings), peer-rating graphs lack external outcome verifiers, requiring surrogate prior-positive anchors. Under this surrogate, \texttt{AgentRank} outperforms positive-weighted PageRank (AUROC \textbf{0.582 / 0.583} vs.\ 0.529 / 0.513) and yields comparable AUROC to Fairness--Goodness (0.585 / 0.555), but \textbf{trails simple Beta(1,1) counts (0.631 / 0.599) and an added time-decayed Beta control (0.678 / 0.684)}. This confirms that graph propagation over social ratings cannot substitute for genuine externally verified outcome receipts.
+  \item \textbf{Open Bandit Pipeline (OBP~\cite{saito2021open}; SDK \texttt{Watchman}, 64 seeds $\times$ 1,024 draws, \texttt{horizon=1})}: Across 512 total single-candidate subprocess checks spanning all $2\times 2\times 2$ settings (128 under correctly specified reward and logging propensities: 64 null and 64 true +0.12 lift), fixed-grid \texttt{Watchman} achieves \textbf{0/64} false approvals at zero improvement (exact 95\% upper bound $\approx 5.6\%$; vs.\ 19/64 unadjusted peeking) and detects \textbf{28/64 (43.8\%)} true +0.12 lifts (vs.\ 58/64 fixed-horizon DR and 37/64 Bonferroni), while falsely approving 64/64 when \emph{both} nuisance models are simultaneously misspecified. Upgrading \texttt{Watchman} to strictly $\mathcal{F}_{t-1}$-predictable Empirical-Bernstein Kelly betting (\texttt{betting="adaptive"}, verified for bit-exact live-subprocess parity on 16 fresh seeds) and evaluating on strictly disjoint confirmatory seeds yields \textbf{8/1,000 (0.80\%)} null FPR at $H=1$ (vs.\ 5/1,000 Bonferroni-32, 1/1,000 fixed-grid), \textbf{2/1,000 (0.20\%)} family-wise error across 1,000 fresh 4-candidate null families ($H=4$), and \textbf{171/256 (66.8\%)} detection power on +0.12 lift (mean stopping look 785.7 vs.\ 897.3)---beating both fixed-grid Watchman (119/256, 46.5\%; 52 wins / 0 losses, exact McNemar $p=4.44\times 10^{-16}$) and 32-look Bonferroni (149/256, 58.2\%; 26 wins / 4 losses, $p=5.95\times 10^{-5}$).
+  \item \textbf{Official LongMemEval\_S (500 Questions~\cite{wu2025longmemeval}; Controlled Paired Ablation)}: To isolate \texttt{ConflictDAG} on open natural-language histories without conflating retriever or reader strength, we pair timestamp-aware BM25 + \texttt{Qwen3.7-Flash} (12,000-character context cap, upstream \texttt{evaluate\_qa.py} blind \texttt{Qwen3.8-Max} judge) against the same stack augmented with non-destructive two-stage verified \texttt{ConflictDAG} (Flash candidate proposal followed by zero-temperature \texttt{Qwen3.8-Max} mutual-exclusivity verification across 148 candidates, accepting 70 edges; zero-edge questions pass through identically). Across all 500 official questions, verified \texttt{ConflictDAG} lifts accuracy from \textbf{273/500 (54.6\%)} to \textbf{282/500 (56.4\%)} (\textbf{10 wins / 1 loss}, exact two-sided McNemar $p=0.0117$), and holds on the untouched 400-question holdout slice (\textbf{231/400 vs.\ 224/400}, 8 wins / 1 loss, $p=0.0391$). Gains concentrate on \texttt{knowledge-update} (\textbf{66/78 = 84.6\% vs.\ 60/78 = 76.9\%}, +7.7\,pp) and \texttt{temporal-reasoning} (\textbf{56/133 vs.\ 53/133}, 3--0), with \textbf{0 regressions} on \texttt{multi-session} (56/133), \texttt{single-session-*} (104/156), and abstention (30/30). An ablation adding naive chronological reordering on top of \texttt{ConflictDAG} drops to 277/500 (losing 11 temporal-reasoning items), confirming that verified conflict resolution---not heuristic reordering---drives the gain. Because this controlled ablation uses lightweight BM25 and a Flash reader, absolute accuracy (56.4\%) is not a frontier-reader SOTA claim; dense retrieval and frontier readers remain orthogonal multipliers.
+  \item \textbf{Official Sierra $\tau^2$-bench Retail (20 Tasks, 60 Cloud Trajectories~\cite{barres2025tau2})}: Switching between \texttt{Qwen3.7-Flash} and \texttt{DeepSeek-v4.1-Flash} at step~5 under a 26-step cap and official \texttt{EnvironmentEvaluator} DB-hash grading, HAAP enforces preview-bound, single-use authorization on every write. Across the 20 official tasks, HAAP holds unauthorized writes at \textbf{0} (vs.\ \textbf{9} for \texttt{full\_history} and \textbf{10} for \texttt{no\_handoff}, cutting write errors from 5 in v3 to 1 in v4), while strict confirmation round-trips hit the 26-step cap on 8/20 tasks (vs.\ 3--4 in baselines), yielding \textbf{6/20} (v4) and \textbf{8/20} (v3) official DB matches vs.\ \textbf{11/20} for both baselines. This quantifies a concrete safety--efficiency frontier: strict fail-closed write gating eliminates unauthorized side effects but requires lower-friction confirmation turns to match unconstrained completion rates.
+\end{enumerate}
+
+Table~\ref{tab:roadmap} summarizes our confirmed public-data milestones alongside the remaining open-world evaluation roadmap.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Public-Benchmark Evaluation Status \& Roadmap:} Confirmed public-data milestones and remaining engineering levers.}
+\label{tab:roadmap}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.55cm}p{2.95cm}p{3.4cm}X@{}}
+\toprule
+\textbf{Target Pillar} & \textbf{Public Benchmark} & \textbf{Primary Endpoint} & \textbf{Verified Status / Next Lever} \\
+\midrule
+\texttt{Watchman v2} (\textbf{Confirmed}) & Open Bandit Pipeline~\cite{saito2021open} & Multi-candidate family FWER $\le 0.05$ + power lift at matched risk & \textbf{Verified:} 0.20\% $H=4$ FWER (2/1,000) and 66.8\% vs.\ 46.5\% power ($p=4.44\times 10^{-16}$); next: persistent cross-session $\alpha$-ledger \\
+\texttt{Self-Affection} (\textbf{Confirmed}) & Official LongMemEval\_S~\cite{wu2025longmemeval} (500q) & Controlled paired accuracy + zero non-update regression & \textbf{Verified (BM25+Flash):} 282 vs.\ 273/500 (10--1, $p=0.0117$; untouched 400q $p=0.0391$; update +7.7\,pp); next: dense retrieval + frontier reader \\
+Cross-Model Continuity & Sierra $\tau^2$-bench~\cite{barres2025tau2} (Retail, 20 tasks) & Official DB end-state + 0 unauthorized side effects & \textbf{Measured:} 0 unauthorized writes (vs.\ 9--10) at 6/20--8/20 vs.\ 11/20 DB match; next: batched multi-write confirmation to avoid 26-step cap \\
+\texttt{AgentRank v2} & Outcome-verified A2A / marketplace logs & Held-out task fulfillment vs.\ decayed Beta under identical eligibility $\mathcal{E}_k$ & Enforce host eligibility $\mathcal{E}_k$ + counterfactual DR exploration in end-to-end SDK routing \\
+\texttt{HAMA Amplify} & PrefEval \& CoAuthor~\cite{lee2022coauthor} + blind human trials & Multi-author blind creativity lift + preference adherence & Run prospective cross-author blind studies with unconstrained generation caps \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion: Open-Source Ecosystem, Governance, and Limitations}
+
+\paragraph{Why HAAP Endures Like the Transformer.}
+The Transformer endured for a decade because it fixed a clean, swappable interface (\texttt{Q/K/V} routing) that absorbed FlashAttention, RoPE, and MoE without breaking the contract. HAAP fixes an analogous model-external interface across five independently upgradeable layers: (1) \textbf{Wire \& Sync} (\texttt{haap/spec/}: implemented JSON Schemas + MCP/A2A round-trip and PROV-O export; live CRDT sync as target); (2) \textbf{Edge Transducer} (\texttt{HEART}: evaluated on MLX 2B; multi-backend SSM/BCI as target); (3) \textbf{Hybrid Memory \& RSA} (\texttt{core/self\_affection.py}: implemented Conflict DAG + anti-anchor projection; open-domain edge extraction as active frontier); (4) \textbf{Value Network} (\texttt{core/agentrank.py}: implemented eligibility-gated multi-domain solver + conserved PROV credit; end-to-end counterfactual DR exploration as target); and (5) \textbf{Isolated Safety} (\texttt{core/watchman.py}: implemented OS-isolated E-value DR sidecar with OBP-confirmed adaptive Empirical-Bernstein Kelly betting; cross-session persistent $\alpha$-ledger as target).
+
+\paragraph{Why HAAP Survives the Bitter Lesson, CAP Boundaries, and Cold Start.}
+Four hard systems questions govern whether a model-external protocol endures as foundation models scale:
+\begin{enumerate}
+  \item \emph{Surviving the Bitter Lesson}: Prompt templates and rule-based slot extractors are replaceable scaffolding that stronger models will absorb. By contrast, four physical and game-theoretic invariants cannot be internalized by scaling any single cloud model: (a) \emph{vendor-neutral sovereignty} (no commercial provider natively mirrors private state to competitors); (b) \emph{cross-party accountability} (intra-model attention cannot settle verifiable receipts or conserved credit across independent organizations); (c) \emph{external adjudication} (an optimizer cannot serve as its own statistical judge); and (d) \emph{biological human constants} (silicon FLOPs scale exponentially, whereas human working memory $B_t$ and 11\,PM fatigue $f_t$ do not).
+  \item \emph{CAP Consistency Separation \& Verifier Accountability}: Offline wearable logging (\texttt{HEART-Nano}) requires availability and eventual consistency (AP via CRDTs on $\mathcal{L}_t$), whereas irreversible external writes and \texttt{KillToken} revocation require strong safety (CP). HAAP separates the two planes: local memory merges via AP CRDTs, while external write dispatch uses short-lived, fail-closed capability leases that deny execution when disconnected or expired. Likewise, \texttt{AgentRank v2} treats \texttt{trusted\_verifiers} not as an idealized oracle whitelist, but as accountable graph entities whose audit reliability is itself subject to revocation and multi-verifier quorum policies in open deployments.
+  \item \emph{Graceful Neuro-Symbolic Fallback}: Whenever open-domain slot or conflict-edge extraction falls below confidence thresholds, HAAP refuses to hard-lock an uncertain slot (avoiding wrong-entity binding) and degrades safely to provenance-tagged read-only retrieval or a single gray-zone clarification $u_t^{\mathrm{esc}}$.
+  \item \emph{Day-1 Zero-Hardware Cold Start}: Adoption does not require dedicated edge hardware or a global agent network on Day~1. A single user achieves immediate cross-model continuity with a pure-software local SQLite ledger and lightweight protocol proxy across Gemini, Claude, Codex, and DeepSeek, while \texttt{AgentRank} cold-starts inside bounded team or enterprise workflows before expanding to open A2A markets.
+\end{enumerate}
+
+\paragraph{Application Landscape: From Personal Companions to Dreaming Embodied AI.}
+Because the Atomic Affection Triad structures any asymmetric channel between finite subjects and unbounded intelligence, it spans: (i)~\emph{Personal Intelligence} (cross-model copilots and fatigue-aware life companions without notification spam); (ii)~\emph{Creative Co-Play \& Organizations} (fair \texttt{AgentRank} attribution and \texttt{Amplify}-mode co-creation that fuels rather than overwrites human originality); (iii)~\emph{Respectful Companionship} (anti-sycophancy, second-order transparency $\hat{b}_t$, and a 1-second invocation-local \texttt{KillToken}); and (iv)~\emph{Embodied AI That Dreams} (pairing Eq.~(2) with a four-layer amphibious body---design frequencies 0.01\,Hz intent $\to$ 1\,Hz world state $\to$ 10\,Hz physical action + 30\,fps digital presence---so home robots and spatial agents replay daytime physical receipts inside an isolated W3 sandbox overnight behind \texttt{Watchman v2}).
+
+\paragraph{Soft Relational Safety and Humanistic Boundaries.}
+Hard rules alone are brittle in novel social situations, while fixed-weight scalar penalties collapse under large proxy advantages (Exp~3: $w=100$ violates 65.0\% at scale $\ge 100$). HAAP couples hard structural invariants ($\mathcal{F}_t$, isolated \texttt{Watchman v2}, 1-second \texttt{KillToken}) with continuous \textbf{soft relational alignment} as a complementary safety layer targeting observable interaction friction---repeat explanations, stale-decision recurrence, unauthorized actions, and voluntary revocations. Every constraint preserves a lived human boundary: $B_t$ respects a tired mind at 11\,PM; \texttt{Amplify} protects fragile \emph{Lingji}; multiplicative feasibility refuses to trade truth for efficiency; and \texttt{AgentRank} ranks \emph{value flows} across artifacts and skills rather than collapsing human worth into a single score.
+
+\paragraph{Limitations.}
+Our current evidence carries five candid boundaries: (i)~Exp~1, 2, and 6 run on a single local 2B quantized model (\texttt{Qwen3.5-2B-4bit}) on Chinese tasks, and Exp~6 uses retrospective ideas from one author with masked Codex adjudication; (ii)~Exp~3--5 are replayable stress simulations (and Exp~4's simulator predates the SDK's \texttt{require\_domain\_anchor} flag); (iii)~on public data (Section~5.7), our LongMemEval\_S 500-question win (+1.8\,pp, $p=0.0117$) is a controlled BM25+Flash ablation rather than a frontier-reader SOTA run, Sierra $\tau^2$-bench 20-task gating achieves 0 unauthorized writes at the cost of lower completion (6/20--8/20 vs.\ 11/20) under a 26-step cap, and social rating graphs (Bitcoin OTC/Alpha) lack external outcome verifiers; (iv)~live multi-device CRDT power benchmarks across \texttt{HEART-Nano/Pro} remain future engineering work; and (v)~prospective multi-user longitudinal studies remain the decisive next empirical milestone.
+
+\section{Conclusion}
+
+\emph{Attention} gave silicon models a way to look inward and route symbols across tokens. \textbf{Affection} gives humans and AI an open, mathematically grounded protocol to live, create, and evolve together outward. By uniting a backbone-agnostic edge family (\texttt{HEART}), portable multi-model and multi-device state architecture, fatigue- and flow-respecting proactive intelligence (\texttt{PPAI}), a four-layer \textbf{RSI $\times$ RSA} (\emph{Recursive Self-Affection}) architecture guarded by an anytime-valid \texttt{Watchman}, and an outcome-anchored multi-domain value graph (\texttt{AgentRank}) around the \textbf{Atomic Affection Triad}, HAAP shows that rigorous systems engineering and unmistakable human warmth belong to the same architecture.
+
+\begin{thebibliography}{22}
+\small
+\bibitem{vaswani2017attention}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N.~Gomez, \L{}.~Kaiser, and I.~Polosukhin.
+\newblock Attention is all you need.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
+
+\bibitem{shannon1948mathematical}
+C.~E.~Shannon.
+\newblock A mathematical theory of communication.
+\newblock \emph{Bell System Technical Journal}, 27(3):379--423 and 27(4):623--656, 1948.
+
+\bibitem{kahneman2011thinking}
+D.~Kahneman.
+\newblock \emph{Thinking, Fast and Slow}.
+\newblock Farrar, Straus and Giroux, 2011.
+
+\bibitem{page1999pagerank}
+L.~Page, S.~Brin, R.~Motwani, and T.~Winograd.
+\newblock The PageRank citation ranking: Bringing order to the web.
+\newblock Technical Report 1999-66, Stanford InfoLab, 1999.
+
+\bibitem{haveliwala2002topic}
+T.~H.~Haveliwala.
+\newblock Topic-sensitive PageRank.
+\newblock In \emph{Proceedings of WWW}, pages 517--526, 2002.
+
+\bibitem{gyongyi2004combating}
+Z.~Gy{\"o}ngyi, H.~Garcia-Molina, and J.~Pedersen.
+\newblock Combating web spam with TrustRank.
+\newblock In \emph{Proceedings of VLDB}, pages 576--587, 2004.
+
+\bibitem{kamvar2003eigentrust}
+S.~D.~Kamvar, M.~T.~Schlosser, and H.~Garcia-Molina.
+\newblock The EigenTrust algorithm for reputation management in P2P networks.
+\newblock In \emph{Proceedings of WWW}, pages 640--651, 2003.
+
+\bibitem{ghorbani2019data}
+A.~Ghorbani and J.~Zou.
+\newblock Data Shapley: Equitable valuation of data for machine learning.
+\newblock In \emph{Proceedings of ICML}, pages 2242--2251, 2019.
+
+\bibitem{xie2021deep}
+H.~Xie, Z.~Qin, G.~Y.~Li, and B.-H.~Juang.
+\newblock Deep learning enabled semantic communication systems.
+\newblock \emph{IEEE Transactions on Signal Processing}, 69:2663--2675, 2021.
+
+\bibitem{hadfield2016cooperative}
+D.~Hadfield-Menell, A.~Dragan, P.~Abbeel, and S.~J.~Russell.
+\newblock Cooperative inverse reinforcement learning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2016.
+
+\bibitem{horvitz1999principles}
+E.~Horvitz.
+\newblock Principles of mixed-initiative user interfaces.
+\newblock In \emph{Proceedings of ACM CHI}, pages 159--166, 1999.
+
+\bibitem{packer2023memgpt}
+C.~Packer, S.~Wooders, K.~Lin, V.~Fang, S.~G.~Patil, I.~Stoica, and J.~E.~Gonzalez.
+\newblock MemGPT: Towards LLMs as operating systems.
+\newblock \emph{arXiv preprint arXiv:2310.08560}, 2023.
+
+\bibitem{hafner2025mastering}
+D.~Hafner, J.~Pasukonis, J.~Ba, and T.~Lillicrap.
+\newblock Mastering diverse control tasks through world models.
+\newblock \emph{Nature}, 640:647--653, 2025.
+
+\bibitem{dudik2011doubly}
+M.~Dud{\'\i}k, J.~Langford, and L.~Li.
+\newblock Doubly robust policy evaluation and learning.
+\newblock In \emph{Proceedings of ICML}, pages 1097--1104, 2011.
+
+\bibitem{mouret2015illuminating}
+J.-B.~Mouret and J.~Clune.
+\newblock Illuminating search spaces by mapping elites.
+\newblock \emph{arXiv preprint arXiv:1504.04909}, 2015.
+
+\bibitem{waudby2024estimating}
+I.~Waudby-Smith and A.~Ramdas.
+\newblock Estimating means of bounded random variables by betting.
+\newblock \emph{Journal of the Royal Statistical Society Series B}, 86(1):1--27, 2024.
+
+\bibitem{waudby2024anytime}
+I.~Waudby-Smith, L.~Wu, A.~Ramdas, N.~Karampatziakis, and P.~Mineiro.
+\newblock Anytime-valid off-policy inference for contextual bandits.
+\newblock \emph{ACM/IMS Journal of Data Science}, 1(3), Article 10:1--42, 2024.
+
+\bibitem{kumar2016edge}
+S.~Kumar, F.~Spezzano, V.~S.~Subrahmanian, and C.~Faloutsos.
+\newblock Edge weight prediction in weighted signed networks.
+\newblock In \emph{Proceedings of IEEE ICDM}, pages 221--230, 2016.
+
+\bibitem{saito2021open}
+Y.~Saito, S.~Aihara, M.~Matsutani, and Y.~Narita.
+\newblock Open Bandit Dataset and Pipeline: Towards realistic and reproducible off-policy evaluation.
+\newblock In \emph{NeurIPS Datasets and Benchmarks Track}, 2021.
+
+\bibitem{wu2025longmemeval}
+D.~Wu, H.~Wang, W.~Yu, Y.~Zhang, K.-W.~Chang, and D.~Yu.
+\newblock LongMemEval: Benchmarking chat assistants on long-term interactive memory.
+\newblock In \emph{Proceedings of ICLR}, 2025.
+
+\bibitem{barres2025tau2}
+V.~Barres, H.~Dong, S.~Ray, X.~Si, and K.~Narasimhan.
+\newblock $\tau^2$-bench: Evaluating conversational agents in a dual-control environment.
+\newblock \emph{arXiv preprint arXiv:2506.07982}, 2025.
+
+\bibitem{lee2022coauthor}
+M.~Lee, P.~Liang, and Q.~Yang.
+\newblock CoAuthor: Designing a human--AI collaborative writing dataset for exploring language model capabilities.
+\newblock In \emph{Proceedings of ACM CHI}, 2022.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{66-Node Conceptual Traceability Registry (KP01--KP66)}
+
+Table~\ref{tab:registry} maps all 66 internal design principles from the author's design corpus (2020--2026) onto HAAP modules.
+
+\begin{table}[ht]
+\centering
+\caption{One-to-one registration of all 66 internal design principles (KP01--KP66) into the HAAP architecture.}
+\label{tab:registry}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.4cm}p{1.0cm}X@{}}
+\toprule
+\textbf{HAAP Architectural Layer} & \textbf{Count} & \textbf{Registered Design Principles (KP01--KP66)} \\
+\midrule
+\textbf{Axioms \& First Principles} & 17 & \textbf{KP01} Model-external positioning; \textbf{KP09} AI 1.0--4.0 evolution; \textbf{KP11} Covenant under capability asymmetry; \textbf{KP18} Pre-formal \emph{Lingji}; \textbf{KP20} Anti-pseudomath discipline; \textbf{KP37} Three Laws of \emph{Lingji} (randomness/cost/resonance); \textbf{KP38} Preserving future birth \& triple self-restraint; \textbf{KP41} Reverse Metaverse (lived vs.\ measured); \textbf{KP43} CES 2025 origin (AI Dive In / MR Live In); \textbf{KP44} Meaning from Bit \& positive redundancy; \textbf{KP45} Dual-system bandwidth \& negentropy; \textbf{KP49} Long-horizon methodology; \textbf{KP50} Verify Rationality, Protect \emph{Lingji} \& Verifiability Gap; \textbf{KP57} Build protocols, not lock-in apps; \textbf{KP58} Meaning as authentication; \textbf{KP61} Dual-axis Shannon bottleneck bypass; \textbf{KP62} Long-term BCI port convergence. \\
+\textbf{Personal Ontology, HEART, PPAI \& 4-Layer RSA} & 9 & \textbf{KP16} Devotion continuity; \textbf{KP22} Active self-distillation; \textbf{KP25} Actor + Mailbox process sovereignty; \textbf{KP33} Portable AI Passport; \textbf{KP39} Five-layer personality model; \textbf{KP47} Six governed-life primitives (dual clocks, Me/We/Public, PresenceLease, MemoryUsePlan anti-anchoring); \textbf{KP60} Personal Ontology (multi-model \& multi-device); \textbf{KP64} PPAI proactive runtime \& 4 auditable drives; \textbf{KP66} Self-Affection 4-stage offline consolidation. \\
+\textbf{Bidirectional Channel \& HAMA v2} & 11 & \textbf{KP02} Protocol as respect; \textbf{KP03} Asymmetric uplink/downlink frames; \textbf{KP04} Five explicit humanistic signals (emotion, intent, vision, \emph{Lingji}, relational warmth); \textbf{KP05} Affection $\to$ Attunement $\to$ Devotion $\to$ Communion ladder; \textbf{KP12} Bidirectional coupling; \textbf{KP13} Budgeted downlink spectrum; \textbf{KP14} Amplified Map; \textbf{KP15} Dynamic attunement; \textbf{KP19} Protocol vs.\ implementation separation; \textbf{KP53} M2 Theory of Mind, second-order transparency \& fatigue silence; \textbf{KP59} Four attunement archetypes. \\
+\textbf{Governance \& Physical World} & 14 & \textbf{KP06} Four coexistence rules \& four human rights (ask/verify/refuse/exit); \textbf{KP07} Anti-sycophancy/hallucination/deification/flattening; \textbf{KP17} Multi-party \& cross-temporal relations; \textbf{KP21} Five-way interaction scope; \textbf{KP26} Space as interface; \textbf{KP28} Mutual agency \& right to dissent; \textbf{KP30} Irreversibility \& causal honesty; \textbf{KP40} Physical world as ultimate harness; \textbf{KP42} Five-layer spatial agency; \textbf{KP46} Two non-compensable multiplicative formulas; \textbf{KP48} SOAP spatial protocol (never live in place of humans); \textbf{KP52} W1/W2/W3 epistemic isolation; \textbf{KP55} Two-Face 3-Axis external authorization \& 1s KillToken; \textbf{KP56} Four-layer amphibious body \& SIVA. \\
+\textbf{AgentRank v2 $\times$ A2A \& Honest RSA} & 15 & \textbf{KP08} Six co-evolution metrics; \textbf{KP10} System-level ecosystem architecture; \textbf{KP23} Value reflow \& anti-convergence; \textbf{KP24} Four clean mathematical invariants; \textbf{KP27} Shaping world conditions; \textbf{KP29} Edge of chaos; \textbf{KP31} AI for Life; \textbf{KP32} Internet of Agents (S2A2C); \textbf{KP34} Super-individual $\to$ Super-organization; \textbf{KP35} World-maintaining models; \textbf{KP36} Interaction-as-training loop; \textbf{KP51} G1--G7 axioms, statistical spine \& Watchman outside the loop; \textbf{KP54} MAP-Elites \& Meme fitness; \textbf{KP63} AgentRank heterogeneous value graph; \textbf{KP65} Generalized A2A $\times$ AgentRank closed loop. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Proof Sketches for Theorems 1--3 and Proposition 1}
+
+\paragraph{Proof Sketch of Theorem 1.}
+By definition of conditional mutual information on a joint distribution with finite conditional entropies, $H(M\mid a^{\uparrow},\Omega_{\mathrm{self}}) = H(M\mid a^{\uparrow}) - I(M;\Omega_{\mathrm{self}}\mid a^{\uparrow})$, and conditioning additionally on $\mathcal{G}_{\mathrm{rank}}$ yields Eq.~(8). Strict reduction holds in distribution average whenever either conditional mutual information term is strictly positive; operational log-loss reduction requires an aligned decoder. Eq.~(9) is the Lagrangian rate--distortion design objective balancing fidelity $I(a^{\downarrow};Y_t\mid K_t)$, human budget $B_t$, and expected JS disambiguation divergence. \hfill$\square$
+
+\paragraph{Proof Sketch of Theorem 2.}
+Fix finite $w_1,\dots,w_m \ge 0$ and bounded $\hat{v}_j(P)\in[0,1]$. For every feasible $P\in\mathcal{F}_t$, $J(P)\le U_{\mathcal{V}}(P)$. Hence if an infeasible $P_{\mathrm{bad}}\notin\mathcal{F}_t$ satisfies $U_{\mathcal{V}}(P_{\mathrm{bad}})-\max_{P\in\mathcal{F}_t}U_{\mathcal{V}}(P) > \sum_{j=1}^m w_j \hat{v}_j(P_{\mathrm{bad}})$, then $J(P_{\mathrm{bad}}) > \max_{P\in\mathcal{F}_t} J(P)$, so no feasible policy maximizes $J$. Optimizing over non-empty $\mathcal{F}_t$ guarantees zero violation under exact, decidable predicates at any utility scale. Under noisy predicates on pre-decision information $\mathcal{I}_t$, conditional factorization gives $P(\bigcap_j\{\phi_j\ge\tau_j\}\mid\mathcal{I}_t)=\prod_j p_j$, so $\prod_j p_j \ge 1-\alpha$ bounds conditional violation probability by $\alpha$; under correlated failures, the joint posterior or union bound $\sum_j(1-p_j)\le\alpha$ preserves validity. \hfill$\square$
+
+\paragraph{Proof Sketch of Theorem 3.}
+(1)~\emph{Cross-Model Local Projection Invariance}: With fixed local ledger $\mathcal{L}_t$, projection operator, and plan, $\Sigma_t = \Pi(\mathcal{L}_t)$ has zero dependence on $\theta_{\mathrm{cloud}}$, so any switch operator $V$ modifying only $\theta_{\mathrm{cloud}}$ leaves $\operatorname{proj}_P(\Sigma_t)$ invariant.
+(2)~\emph{Anytime-Valid Watchman}: With candidate $\pi'$ and nuisance models $(\hat{e},\hat{Q})$ fixed independently of fresh holdout draws $(X_j,A_j,R_j)$, positive logging support $e^*,\hat{e}\ge c>0$ covering candidate and baseline actions, and bounded rewards, conditioning on $X$ yields DR bias $\mathbb{E}[(1-e^*/\hat{e})(\hat{Q}-Q)]$, which vanishes if either $\hat{e}=e^*$ or $\hat{Q}=Q$~\cite{dudik2011doubly}. Under $H_0$, when $\mathbb{E}[\psi_j\mid\mathcal{F}_{j-1}]\le 0$ and predictable bets $\lambda_j\ge 0$ satisfy $1+\lambda_j\psi_j\ge 0$ a.s., each wealth process $\prod_j(1+\lambda_j\psi_j)$ is a nonnegative supermartingale; Ville's inequality with caller-managed $\sum_g \alpha_g \le \alpha$ bounds family-wise false upgrades~\cite{waudby2024estimating,waudby2024anytime}.
+(3)~\emph{Tensor Contraction \& Zero Sybil Mass}: Stacking $\mathbf{R}=(\mathbf{r}^{(1)};\dots;\mathbf{r}^{(K)})\in\mathbb{R}^{NK}$ writes Eq.~(6) as $\mathcal{T}(\mathbf{R})=(1-d)\mathbf{V}+d\,\mathbf{M}\mathbf{R}$ with column-stochastic $\mathbf{M}$ (under source-row-stochastic $C$ and redistributed column-stochastic $\mathbf{P}^{(k)\top}$), giving $\|\mathcal{T}(\mathbf{R})-\mathcal{T}(\mathbf{R}')\|_1 \le d\|\mathbf{R}-\mathbf{R}'\|_1$ and a unique fixed point $\mathbf{R}^*$ by Banach's theorem. Summing Eq.~(6) over $i\in S$ and all $k$ for any subset $S$ with $\mathbf{v}^{(k)}_S=\mathbf{0}$ and zero incoming redistributed flow across all $k$ yields $\sum_k\|\mathbf{r}^{*(k)}_S\|_1 \le d\sum_k\|\mathbf{r}^{*(k)}_S\|_1$, forcing $\|\mathbf{r}^{*(k)}_S\|_1=0\;\forall k$. \hfill$\square$
+
+\paragraph{Proof of Proposition 1.}
+In the two-domain dangling-node graph with $C_{AB}=C_{BA}=1$, within-domain transition mass returns entirely to each domain's anchor $\mathbf{v}^{(k)}$. Denote $q = d\beta$. At stationarity, Eq.~(6) gives $r^{*(B)} = (1-q)\mathbf{v}^{(B)} + q\,r^{*(A)}$ and $r^{*(A)} = (1-q)\mathbf{v}^{(A)} + q\,r^{*(B)}$, yielding the closed form $r^{*(B)} = (\mathbf{v}^{(B)} + q\mathbf{v}^{(A)})/(1+q)$. For $v^{(A)}_{s_A}=1, v^{(B)}_{s_A}=0$ and $v^{(B)}_{b_i}=1/N, v^{(A)}_{b_i}=0$, we obtain $r^{*(B)}_{s_A}=\frac{q}{1+q}$ and $r^{*(B)}_{b_i}=\frac{1}{N(1+q)}$, so $r^{*(B)}_{s_A} > r^{*(B)}_{b_i} \iff N > 1/q$ ($1/q\approx 9.804$ at $d=0.85, \beta=0.12$; at $N=20$, $0.092559 > 0.045372$). Restricting routing to $v^{(B)}_i>0$ excludes $s_A$ when $v^{(B)}_{s_A}=0$. However, if $s_A$ holds any positive anchor $v^{(B)}_{s_A}=\epsilon>0$ while the $N$ local specialists split $1-\epsilon$, then $r^{*(B)}_{s_A}=(\epsilon+q)/(1+q) > (1-\epsilon)/[N(1+q)]$ still holds for $N>1/q$, proving that positive anchoring is only a minimum-evidence floor and task qualification must be enforced by host eligibility $\mathcal{E}_B$. \hfill$\square$
+
+\section{Schema-Valid HAAP v1 Wire Examples}
+
+Both standalone JSON payloads below are generated from a live \texttt{HAMA().compile()} trace in \texttt{haap/} (using \texttt{scope="demo-rehearsal"}, owner evidence \texttt{plan-1}/\texttt{plan-2} with legacy draft \texttt{draft-99}, host grants \texttt{["read", "dispatch"]}, character budget \texttt{180}, \texttt{fatigue=0.35}, and a placeholder UUID for readability), validate strictly against \texttt{affection\_token.schema.json} under \texttt{haap/spec/} (\texttt{additionalProperties: false}), and pass \texttt{MCP}/\texttt{A2A} payload round-trip checks.
+
+\paragraph{Uplink Affection Token (v1 wire subset).}
+{\small
+\begin{verbatim}
+{
+  "direction": "up", "mode": "exec",
+  "intent": "Use my latest approved entrance.",
+  "scope": "demo-rehearsal",
+  "permissions": ["dispatch", "read"], "fatigue": 0.35
+}
+\end{verbatim}
+}
+
+\paragraph{Downlink Affection Token (compiled by \texttt{HAMA().compile()}).}
+{\small
+\begin{verbatim}
+{
+  "direction": "down", "mode": "exec", "scope": "demo-rehearsal",
+  "bandwidth": {"limit": 180, "unit": "characters"},
+  "belief": "Use my latest approved entrance.",
+  "text": "entry\uff1aeast gate",
+  "slots": {
+    "ActivePolicy": {"entry": "east gate"}, "DomainAnchor": null,
+    "SupersededBan": ["draft-99", "plan-1"], "ProvenanceID": {"entry": "plan-2"}
+  },
+  "provenance": {"entry": "plan-2"},
+  "KillToken": {"id": "550e8400-e29b-41d4-a716-446655440000", "ttl_ms": 1000}
+}
+\end{verbatim}
+}
+
+\end{document}

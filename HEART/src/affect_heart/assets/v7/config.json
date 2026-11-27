@@ -1,0 +1,18 @@
+{
+  "file": "heads.npz",
+  "bytes": 481242,
+  "depth": 16,
+  "weights_sha256": "33ec12003f47a02a5366d7489d02cfc383afa41248b02dc7da1c7d546d54bdd9",
+  "inherited": "800f0cfe1cd4c0841b8aa6a9950f2f2a333e091725144c788e15a3233e58c839",
+  "coupled_source": "3e48962515ea446d82423ad3102915f52f641d3f8cce8cdef3ba51b021689a54",
+  "fit_rows": 1312,
+  "development_threshold": 0.13396400043964385,
+  "validation_tp": [
+    51,
+    51
+  ],
+  "validation_fp": [
+    0,
+    225
+  ]
+}

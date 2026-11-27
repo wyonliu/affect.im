@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:haap:v1:conflict-dag",
+  "title": "Conflict DAG and MemoryUsePlan",
+  "description": "SDK validates the DAG's references, single scope and current-version projection.",
+  "type": "object", "additionalProperties": false,
+  "required": ["scope", "nodes", "edges", "active", "MemoryUsePlan"],
+  "properties": {
+    "scope": {"$ref": "#/$defs/id"},
+    "nodes": {
+      "type": "array", "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "scope", "slot", "value", "version", "authority", "verified"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"}, "scope": {"$ref": "#/$defs/id"},
+          "slot": {"$ref": "#/$defs/id"}, "value": {"$ref": "#/$defs/id"},
+          "version": {"type": "integer", "minimum": 0},
+          "authority": {"enum": ["owner", "receipt"]},
+          "verified": {"type": "boolean"}
+        },
+        "if": {"properties": {"authority": {"const": "receipt"}}},
+        "then": {"properties": {"verified": {"const": true}}}
+      }
+    },
+    "edges": {
+      "type": "array", "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["from", "to", "slot"],
+        "properties": {"from": {"$ref": "#/$defs/id"}, "to": {"$ref": "#/$defs/id"}, "slot": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "active": {"type": "object", "additionalProperties": {"$ref": "#/$defs/id"}},
+    "MemoryUsePlan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope", "slots", "budget", "exclude_superseded"],
+      "properties": {
+        "scope": {"$ref": "#/$defs/id"},
+        "slots": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "budget": {"type": "integer", "minimum": 1},
+        "exclude_superseded": {"const": true}
+      }
+    }
+  },
+  "$defs": {"id": {"type": "string", "minLength": 1}}
+}

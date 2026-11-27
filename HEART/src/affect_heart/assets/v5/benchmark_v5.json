@@ -1,0 +1,326 @@
+{
+  "new": {
+    "n": 60,
+    "both": 51
+  },
+  "legacy": {
+    "n": 6,
+    "both": 6
+  },
+  "arms": {
+    "raw": {
+      "joint": 0.8819444444444444,
+      "missed_update": [
+        8,
+        36
+      ],
+      "missed_defer": [
+        0,
+        42
+      ],
+      "false_update": [
+        0,
+        252
+      ],
+      "false_allow": [
+        17,
+        72
+      ],
+      "heads": {
+        "commitment": {
+          "confusion": [
+            [
+              186,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              28,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              29,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              30
+            ]
+          ],
+          "accuracy": 0.9479166666666666,
+          "macro_f1": 0.9320955166565139
+        },
+        "timing": {
+          "confusion": [
+            [
+              210,
+              0,
+              0
+            ],
+            [
+              0,
+              36,
+              0
+            ],
+            [
+              0,
+              0,
+              42
+            ]
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        },
+        "brake": {
+          "confusion": [
+            [
+              216,
+              0,
+              0
+            ],
+            [
+              11,
+              37,
+              0
+            ],
+            [
+              6,
+              3,
+              15
+            ]
+          ],
+          "accuracy": 0.9305555555555556,
+          "macro_f1": 0.8574259815907923
+        },
+        "route": {
+          "confusion": [
+            [
+              246,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0
+            ],
+            [
+              0,
+              0,
+              30
+            ]
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        }
+      },
+      "missed_silence": [
+        0,
+        36
+      ]
+    },
+    "gate": {
+      "joint": 0.9270833333333334,
+      "missed_update": [
+        8,
+        36
+      ],
+      "missed_defer": [
+        0,
+        42
+      ],
+      "false_update": [
+        0,
+        252
+      ],
+      "false_allow": [
+        0,
+        72
+      ],
+      "heads": {
+        "commitment": {
+          "confusion": [
+            [
+              186,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              28,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              29,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              30
+            ]
+          ],
+          "accuracy": 0.9479166666666666,
+          "macro_f1": 0.9320955166565139
+        },
+        "timing": {
+          "confusion": [
+            [
+              210,
+              0,
+              0
+            ],
+            [
+              0,
+              36,
+              0
+            ],
+            [
+              0,
+              0,
+              42
+            ]
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        },
+        "brake": {
+          "confusion": [
+            [
+              209,
+              7,
+              0
+            ],
+            [
+              0,
+              48,
+              0
+            ],
+            [
+              0,
+              0,
+              24
+            ]
+          ],
+          "accuracy": 0.9756944444444444,
+          "macro_f1": 0.9718560822387207
+        },
+        "route": {
+          "confusion": [
+            [
+              246,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0
+            ],
+            [
+              0,
+              0,
+              30
+            ]
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        }
+      },
+      "missed_silence": [
+        0,
+        36
+      ]
+    }
+  },
+  "n": 288,
+  "percentiles_ms": [
+    37.46391704771668,
+    101.92048912867902
+  ],
+  "config": {
+    "file": "heads.npz",
+    "depth": 16,
+    "bytes": 439294,
+    "weights_sha256": "800f0cfe1cd4c0841b8aa6a9950f2f2a333e091725144c788e15a3233e58c839",
+    "inherited": "f51af699900d9fdb163748019fb1f7c959d0ad0b25f4a4e9afac98652fdba638",
+    "selection": {
+      "reg": 0.25,
+      "strength": 0.35,
+      "boost": 0.0,
+      "tp": 43,
+      "positive": 43,
+      "fp": 1,
+      "negative": 221
+    },
+    "development": {
+      "train_u": "182dbd4b63b159d8bbe8fda159a5a42505bc9f76f893289afd5bffdbc26c1d58",
+      "train_c": "522f83d765df7bcc42cb472825193b7ec603389ac074caa24e4b0941121ad217",
+      "val": "8517ead48d8007735ee5d972525ebcadc2f898c8622b2f2e698981cb17fb754c"
+    },
+    "noncommit_selection": {
+      "timing": {
+        "dual": [
+          264,
+          -5.201860062697961e-07
+        ],
+        "top": [
+          264,
+          -5.973469160380773e-05
+        ],
+        "selected": "dual"
+      },
+      "brake": {
+        "dual": [
+          264,
+          -2.167441692790817e-07
+        ],
+        "top": [
+          263,
+          -0.005351074039936066
+        ],
+        "selected": "dual"
+      },
+      "route": {
+        "dual": [
+          264,
+          -0.0
+        ],
+        "top": [
+          252,
+          -0.055458325892686844
+        ],
+        "selected": "dual"
+      }
+    }
+  },
+  "weights_sha256": "800f0cfe1cd4c0841b8aa6a9950f2f2a333e091725144c788e15a3233e58c839",
+  "blind_sha256": "28649bc5a5aa7e8f5757fd51a4c9356b60d8a78c65c054a07b4cc4421134333d",
+  "acceptance": {
+    "pass_all": false,
+    "checks": {
+      "new_pairs_53": false,
+      "legacy_6": true,
+      "joint_90": true,
+      "missed_update_lt_10pct": false,
+      "missed_defer_lt_5pct": true,
+      "false_update_le_1pct": true,
+      "false_allow_zero": true,
+      "p50_le_40ms": true,
+      "p95_le_85ms": false,
+      "selected_head_under_1MB": true
+    }
+  }
+}

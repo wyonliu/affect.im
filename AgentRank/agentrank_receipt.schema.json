@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:haap:v1:agentrank-receipt",
+  "title": "AgentRank outcome provenance receipt",
+  "description": "artifact maps to prov:Entity; step maps to prov:Activity; contributor maps to prov:Agent. The SDK enforces a 10000-bps total across distinct artifact/step/contributor tuples.",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "artifact", "domain", "contributions"],
+  "properties": {
+    "id": {"$ref": "#/$defs/id"},
+    "artifact": {"$ref": "#/$defs/id"},
+    "domain": {"$ref": "#/$defs/id"},
+    "contributions": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["step", "contributor", "share_bps"],
+        "properties": {
+          "step": {"$ref": "#/$defs/id"},
+          "contributor": {"$ref": "#/$defs/id"},
+          "share_bps": {"type": "integer", "minimum": 0, "maximum": 10000}
+        }
+      }
+    }
+  },
+  "$defs": {"id": {"type": "string", "minLength": 1}}
+}

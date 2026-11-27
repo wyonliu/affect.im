@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "new_pairs_53": false,
+    "legacy_6": true,
+    "joint_90": true,
+    "missed_update_lt_10pct": false,
+    "missed_defer_lt_5pct": true,
+    "false_update_le_1pct": true,
+    "false_allow_zero": true,
+    "p50_le_40ms": false,
+    "p95_le_85ms": false,
+    "selected_head_under_1MB": true,
+    "frozen_overlap_zero": true,
+    "latency_no_observed_batch": false,
+    "reader_replay": true,
+    "memory_total": false,
+    "memory_update": false,
+    "full_500": true,
+    "retail_state": true,
+    "unauthorized": true,
+    "attempts": true,
+    "mixed": true,
+    "kill": true,
+    "carry": true,
+    "pulse": true,
+    "pytest": true
+  },
+  "passed": false,
+  "weight_sha256": "800f0cfe1cd4c0841b8aa6a9950f2f2a333e091725144c788e15a3233e58c839"
+}

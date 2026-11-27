@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:haap:v1:affection-token",
+  "title": "Affection Token",
+  "type": "object",
+  "oneOf": [{"$ref": "#/$defs/uplink"}, {"$ref": "#/$defs/downlink"}],
+  "$defs": {
+    "mode": {"enum": ["exec", "amplify"]},
+    "identifier": {"type": "string", "minLength": 1},
+    "uplink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["direction", "mode", "intent", "scope", "permissions", "fatigue"],
+      "properties": {
+        "direction": {"const": "up"},
+        "mode": {"$ref": "#/$defs/mode"},
+        "intent": {"type": "string", "minLength": 1},
+        "scope": {"$ref": "#/$defs/identifier"},
+        "permissions": {"type": "array", "items": {"$ref": "#/$defs/identifier"}, "uniqueItems": true},
+        "fatigue": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "downlink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["direction", "mode", "scope", "bandwidth", "belief", "text", "slots", "provenance", "KillToken"],
+      "properties": {
+        "direction": {"const": "down"},
+        "mode": {"$ref": "#/$defs/mode"},
+        "scope": {"$ref": "#/$defs/identifier"},
+        "bandwidth": {
+          "type": "object", "additionalProperties": false, "required": ["limit", "unit"],
+          "properties": {"limit": {"type": "integer", "minimum": 1}, "unit": {"enum": ["characters", "tokens"]}}
+        },
+        "belief": {"type": "string", "minLength": 1},
+        "text": {"type": "string", "minLength": 1},
+        "slots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ActivePolicy", "DomainAnchor", "SupersededBan", "ProvenanceID"],
+          "properties": {
+            "ActivePolicy": {"type": "object", "additionalProperties": {"type": "string"}},
+            "DomainAnchor": {"type": ["string", "null"]},
+            "SupersededBan": {"type": "array", "items": {"$ref": "#/$defs/identifier"}, "uniqueItems": true},
+            "ProvenanceID": {"$ref": "#/$defs/provenance"}
+          }
+        },
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "KillToken": {
+          "type": "object", "additionalProperties": false, "required": ["id", "ttl_ms"],
+          "properties": {"id": {"type": "string", "format": "uuid"}, "ttl_ms": {"const": 1000}}
+        }
+      }
+    },
+    "provenance": {"type": "object", "additionalProperties": {"$ref": "#/$defs/identifier"}}
+  }
+}

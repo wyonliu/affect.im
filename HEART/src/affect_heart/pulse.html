@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HEART pulse</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:dark;font:16px/1.6 Inter,system-ui,sans-serif;background:#12131a;color:#f5f5f8}
+main{max-width:860px;margin:8vh auto;padding:0 5vw}h1{font-size:clamp(2rem,7vw,4.2rem);letter-spacing:-.055em;margin:0}
+#status{color:#bcbaff}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:.7em .25em;border-bottom:1px solid #383945;overflow-wrap:anywhere}
+th{font-size:.85em;color:#acabb8}p{margin:.2em 0 2em}caption{text-align:left;font-weight:600}time{font-variant-numeric:tabular-nums}
+</style><main><h1>HEART pulse</h1><p id="status" role="status">Connecting…</p><table><caption>Recent requests</caption>
+<thead><tr><th>Time</th><th>Action</th><th>Decision</th><th>Model ms</th></tr></thead><tbody id="events"></tbody></table></main>
+<script>
+const statusLine=document.querySelector('#status'), events=document.querySelector('#events');
+async function refresh(){try{const r=await fetch('/api/pulse');if(!r.ok)throw Error();const p=await r.json();
+statusLine.textContent=[p.version,p.killed?'Revoked':'Live','Epoch '+p.epoch,'Revision '+p.revision].join(' · ');
+events.replaceChildren(...p.events.map(e=>{const tr=document.createElement('tr');for(const v of
+[new Date(e.time*1000).toLocaleTimeString(),e.action,e.decision,e.model_ms?.toFixed(1)??'—']){
+const td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}))
+}catch{statusLine.textContent='Connection lost · retrying'}finally{setTimeout(refresh,500)}}refresh()
+</script></html>

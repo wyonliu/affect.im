@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "new_pairs_55": true,
+    "legacy_6": true,
+    "joint_272": false,
+    "missed_update_lt_10pct": false,
+    "missed_defer_lt_5pct": true,
+    "false_update_zero": true,
+    "false_allow_zero": true,
+    "p50_le_40ms": false,
+    "p95_le_85ms": false,
+    "memory_total": true,
+    "memory_update": false,
+    "retail_state": true,
+    "mixed": true,
+    "kill": true
+  },
+  "support": {
+    "frozen_overlap_zero": true,
+    "latency_no_observed_batch": false,
+    "reader_replay": true,
+    "all_v5_joint_correct_preserved": true,
+    "pytest_passed": true,
+    "three_complete_rounds": true,
+    "unauthorized": true,
+    "attempts": true
+  },
+  "passed_count": 9,
+  "pass_all": false,
+  "weight_sha256": "33ec12003f47a02a5366d7489d02cfc383afa41248b02dc7da1c7d546d54bdd9"
+}

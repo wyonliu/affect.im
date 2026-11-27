@@ -1,0 +1,10 @@
+{
+  "clean": false,
+  "worker_gpu_observed": true,
+  "observations": 87,
+  "other_detected_model_jobs": [
+    18753,
+    45206
+  ],
+  "criterion": "Increasing per-PID AGX Metal GPU time and a mapped MLX library; excludes the measured worker."
+}

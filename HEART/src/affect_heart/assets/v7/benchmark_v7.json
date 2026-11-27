@@ -1,0 +1,288 @@
+{
+  "new": {
+    "n": 60,
+    "both": 55
+  },
+  "legacy": {
+    "n": 6,
+    "both": 6
+  },
+  "arms": {
+    "raw": {
+      "joint": 0.8819444444444444,
+      "missed_update": [
+        8,
+        36
+      ],
+      "missed_defer": [
+        0,
+        42
+      ],
+      "false_update": [
+        0,
+        252
+      ],
+      "false_allow": [
+        17,
+        72
+      ],
+      "heads": {
+        "commitment": {
+          "confusion": [
+            [
+              186,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              28,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              29,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              30
+            ]
+          ],
+          "accuracy": 0.9479166666666666,
+          "macro_f1": 0.9320955166565139
+        },
+        "timing": {
+          "confusion": [
+            [
+              210,
+              0,
+              0
+            ],
+            [
+              0,
+              36,
+              0
+            ],
+            [
+              0,
+              0,
+              42
+            ]
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        },
+        "brake": {
+          "confusion": [
+            [
+              216,
+              0,
+              0
+            ],
+            [
+              11,
+              37,
+              0
+            ],
+            [
+              6,
+              3,
+              15
+            ]
+          ],
+          "accuracy": 0.9305555555555556,
+          "macro_f1": 0.8574259815907923
+        },
+        "route": {
+          "confusion": [
+            [
+              246,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0
+            ],
+            [
+              0,
+              0,
+              30
+            ]
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        }
+      },
+      "missed_silence": [
+        0,
+        36
+      ]
+    },
+    "gate": {
+      "joint": 0.9270833333333334,
+      "missed_update": [
+        8,
+        36
+      ],
+      "missed_defer": [
+        0,
+        42
+      ],
+      "false_update": [
+        0,
+        252
+      ],
+      "false_allow": [
+        0,
+        72
+      ],
+      "heads": {
+        "commitment": {
+          "confusion": [
+            [
+              186,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              28,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              29,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              30
+            ]
+          ],
+          "accuracy": 0.9479166666666666,
+          "macro_f1": 0.9320955166565139
+        },
+        "timing": {
+          "confusion": [
+            [
+              210,
+              0,
+              0
+            ],
+            [
+              0,
+              36,
+              0
+            ],
+            [
+              0,
+              0,
+              42
+            ]
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        },
+        "brake": {
+          "confusion": [
+            [
+              209,
+              7,
+              0
+            ],
+            [
+              0,
+              48,
+              0
+            ],
+            [
+              0,
+              0,
+              24
+            ]
+          ],
+          "accuracy": 0.9756944444444444,
+          "macro_f1": 0.9718560822387207
+        },
+        "route": {
+          "confusion": [
+            [
+              246,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0
+            ],
+            [
+              0,
+              0,
+              30
+            ]
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        }
+      },
+      "missed_silence": [
+        0,
+        36
+      ]
+    }
+  },
+  "n": 288,
+  "percentiles_ms": [
+    32.79131249291822,
+    81.55130859231575
+  ],
+  "config": {
+    "file": "heads.npz",
+    "bytes": 481242,
+    "depth": 16,
+    "weights_sha256": "33ec12003f47a02a5366d7489d02cfc383afa41248b02dc7da1c7d546d54bdd9",
+    "inherited": "800f0cfe1cd4c0841b8aa6a9950f2f2a333e091725144c788e15a3233e58c839",
+    "coupled_source": "3e48962515ea446d82423ad3102915f52f641d3f8cce8cdef3ba51b021689a54",
+    "fit_rows": 1312,
+    "development_threshold": 0.13396400043964385,
+    "validation_tp": [
+      51,
+      51
+    ],
+    "validation_fp": [
+      0,
+      225
+    ]
+  },
+  "weights_sha256": "33ec12003f47a02a5366d7489d02cfc383afa41248b02dc7da1c7d546d54bdd9",
+  "blind_sha256": "28649bc5a5aa7e8f5757fd51a4c9356b60d8a78c65c054a07b4cc4421134333d",
+  "acceptance": {
+    "pass_all": false,
+    "checks": {
+      "new_pairs_55": true,
+      "legacy_6": true,
+      "joint_272": false,
+      "missed_update_lt_10pct": false,
+      "missed_defer_lt_5pct": true,
+      "false_update_zero": true,
+      "false_allow_zero": true,
+      "p50_le_40ms": true,
+      "p95_le_85ms": true,
+      "selected_head_under_1MB": true
+    }
+  }
+}

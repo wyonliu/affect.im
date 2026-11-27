@@ -1,0 +1,56 @@
+{
+  "file": "heads.npz",
+  "depth": 16,
+  "bytes": 439294,
+  "weights_sha256": "800f0cfe1cd4c0841b8aa6a9950f2f2a333e091725144c788e15a3233e58c839",
+  "inherited": "f51af699900d9fdb163748019fb1f7c959d0ad0b25f4a4e9afac98652fdba638",
+  "selection": {
+    "reg": 0.25,
+    "strength": 0.35,
+    "boost": 0.0,
+    "tp": 43,
+    "positive": 43,
+    "fp": 1,
+    "negative": 221
+  },
+  "development": {
+    "train_u": "182dbd4b63b159d8bbe8fda159a5a42505bc9f76f893289afd5bffdbc26c1d58",
+    "train_c": "522f83d765df7bcc42cb472825193b7ec603389ac074caa24e4b0941121ad217",
+    "val": "8517ead48d8007735ee5d972525ebcadc2f898c8622b2f2e698981cb17fb754c"
+  },
+  "noncommit_selection": {
+    "timing": {
+      "dual": [
+        264,
+        -5.201860062697961e-07
+      ],
+      "top": [
+        264,
+        -5.973469160380773e-05
+      ],
+      "selected": "dual"
+    },
+    "brake": {
+      "dual": [
+        264,
+        -2.167441692790817e-07
+      ],
+      "top": [
+        263,
+        -0.005351074039936066
+      ],
+      "selected": "dual"
+    },
+    "route": {
+      "dual": [
+        264,
+        -0.0
+      ],
+      "top": [
+        252,
+        -0.055458325892686844
+      ],
+      "selected": "dual"
+    }
+  }
+}
