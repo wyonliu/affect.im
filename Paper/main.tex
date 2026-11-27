@@ -85,8 +85,8 @@ Core Bottleneck & Sequence length $O(n^2 d)$ \& gradient stability inside silico
 Design Kernel & $\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$ & $\operatorname{Affection}(I;\Omega,C,\mathcal{F})\in\arg\max_{a\in\mathcal{F}(\Omega)}[\mathcal{R}(a;I,\Omega)-\lambda(C)\mathcal{D}(a;C)]$ \\
 Gating Law & \textbf{Soft normalization ($\operatorname{softmax}$)}: normalizes visible token weights & \textbf{Non-compensable $\mathcal{F}=\prod_j\mathbb{I}[\phi_j\ge\tau_j]$}: zero-veto hard boundaries (provenance, Watchman, 1s \texttt{KillToken}) \\
 Capacity Scaling & Static feature dimension $\sqrt{d_k}$ & Living channel $C_t=(B_t,f_t,\mathrm{flow}_t)$: silence when tired (\texttt{PPAI}); \emph{Distill Down} / \emph{Amplify Up} (\texttt{HAMA}) \\
-State Ownership & Ephemeral context window bound to one provider & User-owned local ledger $\mathcal{L}_t\subset\Omega_t$; cloud models act as hot-swappable stateless compute \\
-Self / Cross Dual & \texttt{Self-Attention} $\times$ \texttt{Cross-Attention} & \texttt{Self-Affection} (overnight dreaming / RSA) $\times$ \texttt{Cross-Affection} (waking human/world coupling) \\
+State Ownership & Ephemeral context window bound to one provider & User-owned Personal Ontology ($\mathcal{L}_t\subset\Omega_t$) + local \texttt{HEART}; stateless cloud brains are hot-swappable \\
+Self / Cross Dual & \texttt{Self-Attention} $\times$ \texttt{Cross-Attention} & \texttt{Self-Affection} (inward reflective digestion / RSA) $\times$ \texttt{Cross-Affection} (outward human/world coupling) \\
 Multi-Head Form & \texttt{Multi-Head Attention} (parallel subspaces) & \texttt{Multi-Head Affection} (5-way: H--A, A--A via \texttt{AgentRank}, H--H, H--W, A--W) \\
 \bottomrule
 \end{tabularx}
@@ -190,7 +190,7 @@ Multiplicative Gate \& \texttt{KillToken} & Online feasible set $\mathcal{F}_t(\
 
 \subsection{Dual-Pillar Signal Flow and Formal Protocol Tuple}
 
-Figure~\ref{fig:kernel} shows the internal circuit of a \textbf{Personal Ontology}. The \textbf{Right Pillar} (\texttt{Cross-Affection $\times$ PPAI}, Eq.~(1)) runs during waking life; the \textbf{Left Pillar} (\texttt{Self-Affection v2}, Eq.~(2)) runs offline during rest; the bottom external bus realizes \texttt{Multi-Head Affection} (Eq.~(3)).
+Figure~\ref{fig:kernel} shows the internal circuit of a \textbf{Personal Ontology}. The \textbf{Right Pillar} (\texttt{Cross-Affection $\times$ PPAI}, Eq.~(1)) governs outward engagement with stateless cloud brains, agents, and the physical world; the \textbf{Left Pillar} (\texttt{Self-Affection v2}, Eq.~(2)) governs inward reflective digestion and spark incubation during quiet phases (sleep, solitude, or offline pauses); the bottom external bus realizes \texttt{Multi-Head Affection} (Eq.~(3)).
 
 \begin{definition}[Affection Token Conceptual Tuple vs.\ v1 Wire Subset]
 At step $t$, HAAP models structured, provenance-carrying \texttt{Affection Tokens} across the human--ontology boundary as a conceptual tuple:
@@ -217,11 +217,11 @@ Conceptually, $a_t^{\uparrow}$ carries multimodal cues ($s_t^{\mathrm{mm}}$), af
 
 % Left Pillar frame
 \draw[draw=haapPurple, fill=haapPurpleBg!65, rounded corners=6pt, line width=1.1pt] (-8.05, -0.52) rectangle (-1.10, 5.84);
-\node[font=\sffamily\footnotesize\bfseries, text=haapPurple, align=center] at (-4.575, 5.48) {Left Pillar: Self-Affection v2 (Eq.~2)\\{\scriptsize (4-Layer Verified RSI $\times$ RSA \& Spark Incubation)}};
+\node[font=\sffamily\footnotesize\bfseries, text=haapPurple, align=center] at (-4.575, 5.48) {Left Pillar: Self-Affection v2 (Eq.~2)\\{\scriptsize (Inward Reflective RSA $\times$ RSI \& Spark Incubation)}};
 
 % Right Pillar frame
 \draw[draw=haapOrange, fill=haapOrangeBg!65, rounded corners=6pt, line width=1.1pt] (1.10, -0.52) rectangle (8.05, 5.84);
-\node[font=\sffamily\footnotesize\bfseries, text=haapOrange, align=center] at (4.575, 5.48) {Right Pillar: Cross-Affection $\times$ PPAI (Eq.~1)\\{\scriptsize (Online Interaction \& Human \emph{Lingji} Resonance)}};
+\node[font=\sffamily\footnotesize\bfseries, text=haapOrange, align=center] at (4.575, 5.48) {Right Pillar: Cross-Affection $\times$ PPAI (Eq.~1)\\{\scriptsize (Outward Engagement \& Human \emph{Lingji} Resonance)}};
 
 % Top Human Subject
 \node[draw=haapAmber, fill=haapAmberBg, rounded corners=6pt, line width=1.2pt, minimum width=14.6cm, minimum height=1.05cm, align=center] (human) at (0, 7.90) {
@@ -283,8 +283,8 @@ Conceptually, $a_t^{\uparrow}$ carries multimodal cues ($s_t^{\mathrm{mm}}$), af
 
 % Bottom External Bus
 \node[busbox={haapBlue}{haapBlueBg}] (cloud) at (-5.45, -2.30) {
-  {\footnotesize\bfseries\color{haapBlue} Multi-Model Cloud Attention}\\
-  {\scriptsize\color{haapSlate} Gemini / Codex / Claude / DeepSeek}\\{\scriptsize\color{haapSlate} (Stateless \texttt{Subword Token} Pool)}
+  {\footnotesize\bfseries\color{haapBlue} Stateless Cloud Brains (Attention)}\\
+  {\scriptsize\color{haapSlate} Gemini / Codex / Claude / DeepSeek}\\{\scriptsize\color{haapSlate} (General \texttt{Subword Token} Compute)}
 };
 \node[busbox={haapTeal}{haapTealBg}] (arank) at (0.0, -2.30) {
   {\footnotesize\bfseries\color{haapTeal} AgentRank v2 $\times$ Generalized A2A}\\
@@ -296,11 +296,11 @@ Conceptually, $a_t^{\uparrow}$ carries multimodal cues ($s_t^{\mathrm{mm}}$), af
 };
 
 % Connections to External Bus
-\draw[arr=haapBlue, dashed] (2.40, -0.78) -- (-4.60, -1.74) node[lbl, text=haapBlue, pos=0.56] {Seamless Multi-Model Bus};
+\draw[arr=haapBlue, dashed] (2.40, -0.78) -- (-4.60, -1.74) node[lbl, text=haapBlue, pos=0.56] {Heart--Brain Bus};
 \draw[arr=haapTeal] (0.0, -1.74) -- (3.80, -0.78) node[lbl, text=haapTeal, pos=0.45] {Lateral Prior $\mathcal{G}_{\mathrm{rank}}$};
 \draw[arr=haapSlate] (5.45, -0.78) -- (5.45, -1.74) node[lbl, text=haapSlate, right=4pt, pos=0.5] {Actions / $r_t^{\mathrm{ver}}$};
 \end{tikzpicture}
-\caption{\textbf{HAAP Dual-Pillar Kernel Architecture.} One Personal Ontology maps onto the Atomic Affection Triad (Eqs.~1--3), modulating \texttt{Affection Tokens} ($a^{\uparrow}/a^{\downarrow}$) across waking \texttt{Cross-Affection $\times$ PPAI}, offline 4-layer \texttt{Self-Affection} (\textbf{RSI $\times$ RSA}), and multi-head external buses.}
+\caption{\textbf{HAAP Dual-Pillar Kernel Architecture.} One Personal Ontology (powered by local \texttt{HEART}) maps onto the Atomic Affection Triad (Eqs.~1--3), modulating \texttt{Affection Tokens} ($a^{\uparrow}/a^{\downarrow}$) across outward \texttt{Cross-Affection $\times$ PPAI}, inward 4-layer \texttt{Self-Affection} (\textbf{RSI $\times$ RSA}), and multi-head external buses.}
 \label{fig:kernel}
 \end{figure}
 
@@ -348,7 +348,7 @@ HAAP addresses cloud and device fragmentation with one architectural invariant: 
 
 Pure \textbf{RSI} (\emph{Recursive Self-Improvement}) accelerates silicon capability without bounding human--AI divergence. Eq.~(2) couples RSI with \textbf{RSA} (\emph{Recursive Self-Affection}): a continual loop structured so capability gains deepen mutual understanding, protect human \emph{Lingji}, and reduce relational friction. HAAP organizes \textbf{RSI $\times$ RSA} into four layers gated by \texttt{Watchman v2} (with offline conflict consolidation, short-horizon LoRA boundaries, and simulated evolution gating tested in Exp~2 and Exp~5, and live longitudinal L2--L4 human studies reserved for next-stage deployment):
 \begin{enumerate}
-  \item \textbf{RSA-L1 (Deliberate Reflective Consolidation)}: Planned daily reflection and overnight \texttt{Self-Affection v2} consolidation (significance scoring, conflict DAG update, anti-anchor stripping, lightweight edge LoRA).
+  \item \textbf{RSA-L1 (Quiet-Phase Reflective Consolidation)}: Scheduled or solitude-triggered \texttt{Self-Affection v2} consolidation (significance and emotional sedimentation, conflict DAG update, anti-anchor stripping, lightweight edge LoRA).
   \item \textbf{RSA-L2 (Event-Triggered Ambient Learning)}: Real-world receipts ($r_t^{\mathrm{ver}}$) from \texttt{HEART-Nano} or physical actions stream causal deltas directly into $\mathcal{L}_t$ without waiting for manual prompts.
   \item \textbf{RSA-L3 (Cross-Model Distillation)}: Verified workflows and reasoning patterns from cloud collaborations (Gemini, Claude, Codex, DeepSeek) are distilled into local \texttt{HEART} adapters and reusable skills.
   \item \textbf{RSA-L4 (Bootstrapped Meta-Adaptation)}: Early frontier models help build and audit ontology modules; as verified skills accumulate behind \texttt{Watchman v2}, the ontology progressively upgrades itself under human veto.
@@ -359,20 +359,20 @@ Pure \textbf{RSI} (\emph{Recursive Self-Improvement}) accelerates silicon capabi
 \fbox{%
 \begin{minipage}{0.96\textwidth}
 \small
-\textbf{Algorithm 1: HAAP Day--Night Dual-Pillar Kernel Loop (Specializing Eqs.~1--3)}\vspace{3pt}\hrule\vspace{4pt}
+\textbf{Algorithm 1: HAAP Outward--Inward Dual-Pillar Kernel Loop (Specializing Eqs.~1--3)}\vspace{3pt}\hrule\vspace{4pt}
 \textbf{State}: CRDT local ledger $\mathcal{L}_t$, longitudinal prior $\Omega_{\mathrm{self}}$, lateral graph $\mathcal{G}_{\mathrm{rank}}$, active policy archive $\Pi_t$.\\
-\textbf{Phase A --- Waking Cycle (\texttt{Cross-Affection $\times$ PPAI}, Eq.~1 + Eq.~3)}:
+\textbf{Phase A --- Outward Engagement Phase (\texttt{Cross-Affection $\times$ PPAI}, Eq.~1 + Eq.~3)}:
 \begin{enumerate}
   \item \emph{Capacity \& Flow Gate (\texttt{PPAI})}: Sense $C_t=(B_t, f_t, \mathrm{flow}_t)$. Restrict unsolicited actions to $\{\varnothing\}$ (silence) if $f_t \ge f_{\max}$, flow lock is active, or expected gain does not justify interruption.
-  \item \emph{Uplink Compilation (\texttt{HAMA v2})}: Receive $a_t^{\uparrow}$ from any synced device; compile authority-locked slots from $\Omega_{\mathrm{self}}$ and $\mathcal{G}_{\mathrm{rank}}$; select \texttt{Exec} lock or \texttt{Amplify} spark scaffolding (Eq.~4).
+  \item \emph{Heart--Brain Uplink (\texttt{HAMA v2})}: Receive $a_t^{\uparrow}$ from any synced device; translate lived priors from $\Omega_{\mathrm{self}}$ and $\mathcal{G}_{\mathrm{rank}}$ into authority-locked \texttt{Exec} slots or \texttt{Amplify} spark scaffolding (Eq.~4).
   \item \emph{Calibrated Feasibility Gate ($\mathcal{F}_t$)}: Compute conditional lower bound $L_t$ on joint feasibility \emph{before} any external dispatch. Permit action only if $L_t \ge 1-\alpha$; issue brief clarification $u_t^{\mathrm{esc}}$ in the gray zone; reject if $L_t < \beta$.
-  \item \emph{Multi-Model \& A2A Dispatch}: Only for gate-approved actions, execute locally on \texttt{HEART}, route sanitized packets across cloud models, or dispatch \texttt{A-A} tasks via eligibility-gated \texttt{AgentRank v2} with logged propensity $\pi_{\mathrm{log}}$.
+  \item \emph{Multi-Model \& A2A Dispatch}: Only for gate-approved actions, execute locally on \texttt{HEART}, route sanitized packets across stateless cloud brains, or dispatch \texttt{A-A} tasks via eligibility-gated \texttt{AgentRank v2} with logged propensity $\pi_{\mathrm{log}}$.
   \item \emph{Downlink \& Settlement}: Emit $a_t^{\downarrow}$ within $B_t$ (with belief $\hat{b}_t$ and 1s \texttt{KillToken}); sync causal receipt $r_t^{\mathrm{ver}}$ and settle conserved credit ($\le 100\%$) in $\mathcal{G}_{\mathrm{rank}}$.
 \end{enumerate}
-\textbf{Phase B --- Sleeping Cycle (\texttt{Self-Affection v2}, Eq.~2)}:
+\textbf{Phase B --- Inward Reflective Phase (\texttt{Self-Affection v2}, Eq.~2; sleep, solitude, or offline pauses)}:
 \begin{enumerate}
   \item \emph{Consolidation}: Rank $\mathcal{L}_t$ by $\text{Surprise}\times\text{Authority}\times\text{Commitment}$; update conflict DAG; strip superseded drafts.
-  \item \emph{Incubation \& Adaptation}: Incubate unfinished sparks in W3 sandbox; propose candidate edge LoRA or skill upgrades $\Delta_t$.
+  \item \emph{Counterfactual Dreaming \& Adaptation}: Replay missed sparks counterfactually and recombine cross-session fragments inside the isolated W3 sandbox; propose candidate edge LoRA or skill upgrades $\Delta_t$.
   \item \emph{Isolated Watchman Gate ($\mathcal{F}_{\mathrm{watchman}}$)}: Evaluate candidates in a separate OS process via anytime-valid E-value DR testing; apply $\mathcal{T}(\tilde{\Omega}_t,\Delta_t)$ only upon acceptance, else retain $\tilde{\Omega}_t$.
 \end{enumerate}
 \end{minipage}%
@@ -592,7 +592,7 @@ Four hard systems questions govern whether a model-external protocol endures as 
 \end{enumerate}
 
 \paragraph{Application Landscape: From Personal Companions to Dreaming Embodied AI.}
-Because the Atomic Affection Triad structures any asymmetric channel between finite subjects and unbounded intelligence, it spans: (i)~\emph{Personal Intelligence} (cross-model copilots and fatigue-aware life companions without notification spam); (ii)~\emph{Creative Co-Play \& Organizations} (fair \texttt{AgentRank} attribution and \texttt{Amplify}-mode co-creation that fuels rather than overwrites human originality); (iii)~\emph{Respectful Companionship} (anti-sycophancy, second-order transparency $\hat{b}_t$, and a 1-second invocation-local \texttt{KillToken}); and (iv)~\emph{Embodied AI That Dreams} (pairing Eq.~(2) with a four-layer amphibious body---design frequencies 0.01\,Hz intent $\to$ 1\,Hz world state $\to$ 10\,Hz physical action + 30\,fps digital presence---so home robots and spatial agents replay daytime physical receipts inside an isolated W3 sandbox overnight behind \texttt{Watchman v2}).
+Because the Atomic Affection Triad structures any asymmetric channel between finite subjects and unbounded intelligence, it spans: (i)~\emph{Personal Intelligence} (cross-model copilots and fatigue-aware life companions without notification spam); (ii)~\emph{Creative Co-Play \& Organizations} (fair \texttt{AgentRank} attribution and \texttt{Amplify}-mode co-creation that fuels rather than overwrites human originality); (iii)~\emph{Respectful Companionship} (anti-sycophancy, second-order transparency $\hat{b}_t$, and a 1-second invocation-local \texttt{KillToken}); and (iv)~\emph{Embodied AI That Dreams} (pairing Eq.~(2) with a four-layer amphibious body---design frequencies 0.01\,Hz intent $\to$ 1\,Hz world state $\to$ 10\,Hz physical action + 30\,fps digital presence---so home robots and spatial agents digest outward physical receipts inside an isolated W3 sandbox during quiet inward phases behind \texttt{Watchman v2}).
 
 \paragraph{Soft Relational Safety and Humanistic Boundaries.}
 Hard rules alone are brittle in novel social situations, while fixed-weight scalar penalties collapse under large proxy advantages (Exp~3: $w=100$ violates 65.0\% at scale $\ge 100$). HAAP couples hard structural invariants ($\mathcal{F}_t$, isolated \texttt{Watchman v2}, 1-second \texttt{KillToken}) with continuous \textbf{soft relational alignment} as a complementary safety layer targeting observable interaction friction---repeat explanations, stale-decision recurrence, unauthorized actions, and voluntary revocations. Together, these layers enforce four anti-distortion commitments---anti-sycophancy, anti-hallucination, anti-deification, and anti-flattening---around a single premise: AI exists to amplify human life and judgment, never to live or decide in our place. Every formal constraint maps to a lived human boundary: $B_t$ respects bounded attention and fatigue; \texttt{Amplify} protects fragile \emph{Lingji} from template collapse; multiplicative feasibility refuses to trade truth or dignity for proxy score; and \texttt{AgentRank} evaluates \emph{value flows} across artifacts and skills without ever reducing a human being to a scalar rank.
