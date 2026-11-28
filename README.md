@@ -16,7 +16,7 @@
 | [`Self-Affection/`](./Self-Affection/) | **4-Stage Offline Consolidation (RSA)** | Versioned `ConflictDAG`, `MemoryUsePlan` anti-anchor projection, and W3 counterfactual sandbox |
 | [`Watchman/`](./Watchman/) | **Process-Isolated Anytime-Valid Safety Gate** | OS-isolated DR + adaptive Empirical-Bernstein Kelly betting E-value evaluator + OBP confirmatory benchmark |
 | [`AgentRank/`](./AgentRank/) | **Outcome-Anchored Multi-Domain Value Graph** | Outcome-anchored teleportation, eligibility-gated multi-domain tensor (`require_domain_anchor`), signed Beta weights, conductance anti-collusion, conserved PROV credit settlement, and Proposition 1 verification |
-| [`Paper/`](./Paper/) | **arXiv Manuscript & Vector Figures** | Complete 21-page paper [`Affection_Is_All_You_Need.pdf`](./Paper/Affection_Is_All_You_Need.pdf), `main.tex`, and vector figures (`exp1.pdf`–`exp6.pdf`) |
+| [`Paper/`](./Paper/) | **arXiv Manuscript & Vector Figures** | v13 final · 21 pages, 6 figures, 11 tables. Appendix D contains the reproducibility and audit ledger. [PDF](./Paper/Affection_Is_All_You_Need.pdf) · [Chinese full text (HTML)](./Paper/Affection_Is_All_You_Need_zh.html) · [TeX source bundle](./Paper/Affection_Is_All_You_Need_arXiv_src.tar.gz) |
 
 ---
 
@@ -41,9 +41,9 @@ PYTHONPATH=. pytest -q HAAP/tests
   - **HAMA v2 (`Exec`)**: `0.0% → 100.0%` 4-slot exact resolution on local 2B (`Qwen3.5-2B-4bit`) with `64.6%` input token saving.
   - **Self-Affection v2**: `100.0%` rare-principle, conflict-source, and anti-anchor retention at `141.3` online tokens (`0/32` zero-context blind recall from 50-step MLX LoRA motivates hybrid symbolic + parametric consolidation).
   - **Multiplicative Feasibility Gate**: `0.0%` violations under scale-shift (`≥100×`) vs. `65.0%` for fixed Lagrangian penalty (`w=100`).
-  - **AgentRank v2**: `0.0%` classic Sybil, `4.55%` colluding Top-50 share (`100% → 4.55%`), `+30.3 pp` A2A routing over TrustRank.
+  - **AgentRank v2**: `0.0%` classic Sybil, `4.55%` colluding Top-50 share (`100% → 4.55%`), `+4.40 pp` A2A routing over TrustRank.
   - **Watchman v2**: `0/32` false-upgrade seeds over 100 generations under reward hacking (`+0.353 nats` diversity vs. v1).
-  - **HAMA `Amplify`**: `+70.0 pp` open exploration over hard truncation under masked adjudication.
+  - **HAMA `Amplify`**: Within-budget completion rose from `1% to 75%` on Max and from `1% to 49%` on local 2B (100 bilingual cases per model).
 - **Public-Data Benchmarks**:
   - **Open Bandit Pipeline (OBP Confirmatory)**: Adaptive Empirical-Bernstein Kelly `Watchman` holds 4-candidate family-wise error at `0.20%` (`2/1,000`) while lifting `+0.12`-lift power to `66.8%` (`171/256`) vs. `46.5%` fixed-grid (`52–0`, $p = 4.44 \times 10^{-16}$) and `58.2%` Bonferroni-32 (`26–4`, $p = 5.95 \times 10^{-5}$).
   - **Official LongMemEval\_S (500q, controlled BM25 + `Qwen3.7-Flash` ablation)**: Two-stage verified `ConflictDAG` improves accuracy from `54.6%` (`273/500`) to `56.4%` (`282/500`, `10–1`, $p = 0.0117$; untouched 400q `231/400` vs. `224/400`, $p = 0.0391$; `knowledge-update` `+7.7 pp` with `0` regressions across all other slices).
@@ -55,7 +55,7 @@ PYTHONPATH=. pytest -q HAAP/tests
 
 ```bibtex
 @article{liu2026affection,
-  title   = {Affection Is All You Need: The Human--Agent Affection Protocol (HAAP), HEART-Powered Personal Ontology, and Proactive Affection Intelligence (PPAI)},
+  title   = {Affection Is All You Need: A Model-External Protocol for Human-AI Co-Evolution via Local Heart and Stateless Cloud Brains},
   author  = {Huaiyang Liu},
   year    = {2026},
   note    = {DeepBean Limited / Affect.im}
