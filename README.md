@@ -53,11 +53,16 @@ PYTHONPATH=. pytest -q HAAP/tests
 
 ## Citation
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24770588.svg)](https://doi.org/10.5281/zenodo.24770588)
+
+Version v13.3 · [Zenodo record](https://doi.org/10.5281/zenodo.24770588)
+
 ```bibtex
 @article{liu2026affection,
   title   = {Affection Is All You Need: A Model-External Protocol for Human-AI Co-Evolution via Local Heart and Stateless Cloud Brains},
   author  = {Huaiyang Liu},
   year    = {2026},
+  doi     = {10.5281/zenodo.24770588},
   note    = {DeepBean Limited / Affect.im}
 }
 ```
