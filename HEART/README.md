@@ -1,8 +1,16 @@
 # affect-heart
 
-Give an agent a local decision before it calls a tool. HEART-Mini reads the conversation and the proposed action. Four heads predict commitment, timing, brake and route. The SDK adds tool policy, owner-confirmed facts and revocable admission.
+## HEART · Personal Digital Heart
 
-在工具执行前，本机先读上下文、用户原话和工具参数。四头模型判断承诺、时机、刹车和路由。SDK再检查工具权限与最新账本，返回`allow`、`confirm`或`block`。
+HEART is the user's on-device **Personal Digital Heart（个人本地数字心脏）**, between the person and any stateless cloud brain. Its personal ontology keeps experience, preferences and commitments locally. Confirming a change automatically supersedes the old decision. The goal is to give a new model the relevant context in one second.
+
+HEART is designed to translate intent and red lines for that model and help the user develop an idea, filtering flattery, unsupported claims and filler on the way back. A local reflex decides whether proactive AI should intervene, stay quiet, ask first or stop. The user keeps the final say.
+
+## HEART-Mini · The first shipped foundation
+
+HEART-Mini implements the local reflex valve, a SQLite ConflictDAG for confirmed revisions, and KillToken revocation. HEART Bridge is the live entry point in Claude Code and Codex. The `affect-heart` SDK exposes the gate to application code before a tool runs.
+
+本机反射判断约30ms（v7冻结评测P50为32.79ms，共享主机热测P50为55.29ms）。冻结安全子集的越权误放行为0/72（0%）。KillToken的撤权要求为<1秒，压力测试中50/50轮在9ms内停止测试工作线程。应用收到`confirm`时，须自行取得本人确认。
 
 ```python
 from affect_heart import HeartGate
@@ -79,11 +87,11 @@ Each revision points to its predecessor. Clients using the same SQLite file see 
 
 ### Development · 开发验收
 
-在研究仓库根目录执行。From the checkout root:
+From the `HEART/` directory of `wyonliu/affect.im`, with the local model snapshots available, run:
 
 ```sh
-experiments/.venv/bin/pip install -e venture/affect_heart_sdk --no-build-isolation --no-deps
-experiments/.venv/bin/python -m pytest venture/affect_heart_sdk/tests
+python -m pip install -e '.[test]'
+python -m pytest tests
 ```
 
-For a fresh development environment, install `.[test]` from the SDK directory. SDK code uses the MIT license. Backbone snapshots retain their own licenses.
+SDK code uses the MIT license. Backbone snapshots retain their own licenses.
